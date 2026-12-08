@@ -203,6 +203,7 @@ func _apply_display() -> void:
 
 func _fit_window() -> void:
 	if Paths.app_mode():
+		DisplayServer.window_set_title("Slippi Hub")
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		return
 	var screen := DisplayServer.window_get_current_screen()

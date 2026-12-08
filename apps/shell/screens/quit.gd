@@ -7,7 +7,7 @@ func present() -> void:
 	clear()
 	title("QUIT", 44)
 	if Paths.app_mode():
-		label("Close SlippiOS and return to the desktop.", 0.8)
+		label("Close Slippi Hub and return to the desktop.", 0.8)
 		button("Quit", app.quit_shell)
 		button("Cancel", app.show_menu)
 		focus()

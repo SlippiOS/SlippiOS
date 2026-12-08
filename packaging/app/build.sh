@@ -26,7 +26,7 @@ install -m 755 "$here/slippios-app" "$out/bin/slippios-app"
 install -m 755 "$here/slippi-appimage-run" "$out/bin/slippi-appimage-run"
 install -m 644 "$here/slippios.desktop" "$out/share/slippios.desktop"
 install -m 644 "$repo/apps/shell/assets/slippi-os-icon.png" "$out/share/slippios.png"
-install -m 644 "$here/README.md" "$out/README.md"
+install -Dm644 "$here/README.md" "$out/share/doc/slippi-hub/README.md"
 
 tar -C "$out" -czf "$repo/dist/slippios-app.tar.gz" .
 echo "wrote $repo/dist/slippios-app.tar.gz"

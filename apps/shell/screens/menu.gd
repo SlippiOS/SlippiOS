@@ -33,11 +33,11 @@ func _wordmark() -> Control:
 	row.add_theme_constant_override("separation", 8)
 
 	var name := Label.new()
-	name.text = "Slippi"
+	name.text = "Slippi Hub" if Paths.app_mode() else "Slippi"
 	name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if SlippiTheme.font_wordmark != null:
 		name.add_theme_font_override("font", SlippiTheme.font_wordmark)
-	name.add_theme_font_size_override("font_size", 64)
+	name.add_theme_font_size_override("font_size", 56 if Paths.app_mode() else 64)
 	name.add_theme_color_override("font_color", SlippiTheme.text)
 	row.add_child(name)
 

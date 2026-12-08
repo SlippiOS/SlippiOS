@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Standalone SlippiOS launcher. Starts the shell, then handles the shell's
-# exit-code handoff to Dolphin or a tool. One-shot by default so Pegasus gets
-# focus back when Melee exits; set SLIPPIOS_RELAUNCH=1 to return to the menu.
+# Slippi Hub launcher. Starts the shell, then handles the shell's exit-code
+# handoff to Dolphin or a tool. One-shot by default so Pegasus gets focus back
+# when Melee exits; set SLIPPIOS_RELAUNCH=1 to return to the menu.
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)

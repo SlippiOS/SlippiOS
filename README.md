@@ -29,6 +29,9 @@ MOK enrollment; see [secure-boot/README.md](secure-boot/README.md).
 Updates: **Update → Install system update → Restart**. Games, settings, the
 login, Dolphin, and replays are preserved.
 
+The standalone Linux app is attached to each release as
+`SlippiHub-<version>-x86_64.AppImage` and `slippi-hub-<version>.tar.gz`.
+
 **Full guide:** [docs/users.md](docs/users.md)
 
 ## Developers
@@ -41,8 +44,9 @@ mise run run:image
 mise run test
 ```
 
-The standalone Linux app (the shell plus CLI without the USB image) is built
-with `packaging/app/build.sh`; it needs Godot 4.3 and matching export templates.
+The standalone Linux app is branded **Slippi Hub** and built from
+`packaging/app/`; it needs Godot 4.3 and matching export templates. It reuses
+the shell and CLI without the USB image.
 
 No Docker or system Nix is required. Install `curl`, `xz`, and `bubblewrap`;
 image builds fall back to nix-portable. `run:image` can provision QEMU and xz

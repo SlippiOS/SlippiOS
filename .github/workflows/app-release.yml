@@ -1,0 +1,105 @@
+name: App release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to attach Slippi Hub to
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-release-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  appimage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out the release tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - name: Restore Godot
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ runner.temp }}/slippios-godot
+          key: godot-4.3-stable-linux-templates-v1
+
+      - name: Install Godot and export templates
+        run: |
+          set -euo pipefail
+          dir="${{ runner.temp }}/slippios-godot"
+          mkdir -p "$dir"
+          if [ ! -x "$dir/Godot_v4.3-stable_linux.x86_64" ]; then
+            curl -L --fail --silent --show-error \
+              -o "$RUNNER_TEMP/godot.zip" \
+              https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+            unzip -q "$RUNNER_TEMP/godot.zip" -d "$dir"
+            chmod +x "$dir/Godot_v4.3-stable_linux.x86_64"
+          fi
+          templates="$dir/data/godot/export_templates/4.3.stable"
+          mkdir -p "$templates"
+          if [ ! -f "$templates/linux_release.x86_64" ]; then
+            curl -L --fail --silent --show-error \
+              -o "$RUNNER_TEMP/templates.tpz" \
+              https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+            unzip -j -o "$RUNNER_TEMP/templates.tpz" \
+              templates/linux_release.x86_64 \
+              templates/linux_debug.x86_64 \
+              templates/version.txt \
+              -d "$templates"
+          fi
+
+      - name: Build the app bundle
+        env:
+          GODOT: ${{ runner.temp }}/slippios-godot/Godot_v4.3-stable_linux.x86_64
+          XDG_DATA_HOME: ${{ runner.temp }}/slippios-godot/data
+        run: packaging/app/build.sh
+
+      - name: Build the AppImage
+        run: |
+          set -euo pipefail
+          curl -L --fail --silent --show-error \
+            -o "$RUNNER_TEMP/appimagetool" \
+            https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          APPIMAGETOOL="$RUNNER_TEMP/appimagetool" packaging/app/build-appimage.sh
+
+      - name: Name release assets
+        id: assets
+        run: |
+          set -euo pipefail
+          version=$(tr -d '[:space:]' < VERSION)
+          cp dist/slippios-app.tar.gz "dist/slippi-hub-${version}.tar.gz"
+          (cd dist && sha256sum \
+            "SlippiHub-${version}-x86_64.AppImage" \
+            "slippi-hub-${version}.tar.gz" > SHA256SUMS.app)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          set -euo pipefail
+          version="${{ steps.assets.outputs.version }}"
+          gh release upload "$TAG" \
+            "dist/SlippiHub-${version}-x86_64.AppImage" \
+            "dist/slippi-hub-${version}.tar.gz" \
+            "dist/SHA256SUMS.app" \
+            --clobber

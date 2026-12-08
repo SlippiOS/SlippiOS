@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Slippi Hub
+Comment=Melee controller setup and launch
+Exec=slippios-app
+Icon=slippios-hub
+Terminal=false
+Categories=Game;

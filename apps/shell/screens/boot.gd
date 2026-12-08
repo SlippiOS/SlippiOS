@@ -2,6 +2,7 @@ extends "res://screens/screen.gd"
 
 
 const BootLogo := preload("res://boot_logo.gd")
+const Paths := preload("res://services/paths.gd")
 const BOOT_HOLD_MS := 2600
 
 
@@ -10,7 +11,8 @@ func present() -> void:
 	app.center_content_vertically(true)
 	var logo := BootLogo.new()
 	add_content(logo)
-	var heading: Label = app.add_title("SlippiOS", 64)
+	var title := "Slippi Hub" if Paths.app_mode() else "SlippiOS"
+	var heading: Label = app.add_title(title, 64)
 	heading.modulate.a = 0.0
 	var prompt := label("Hold A for settings", 0.0)
 	var bar := _add_boot_bar()

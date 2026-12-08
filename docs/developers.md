@@ -188,7 +188,9 @@ Delete the qcow2 named after the image hash to reset the guest.
 - **Validate:** pushes to `main`; Go tests, headless Godot, and NixOS
   evaluation.
 
-Releases are built locally. CI does not build or sign images.
+Releases are built locally. CI does not build or sign images. After a release
+is published, the `App release` workflow builds Slippi Hub and attaches its
+assets to that release.
 
 Release assets:
 
@@ -198,8 +200,11 @@ slippios-usb-<version>-unsigned.img.xz
 slippios_<version>.nix-store.raw
 slippios_<version>.nix-store.raw.zsync
 slippios_<version>.efi
+SlippiHub-<version>-x86_64.AppImage
+slippi-hub-<version>.tar.gz
 manifest.json
 SHA256SUMS
+SHA256SUMS.app
 ```
 
 The default image is signed for Secure Boot. The `-unsigned` image is the

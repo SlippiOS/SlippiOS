@@ -1,8 +1,11 @@
-# SlippiOS app
+# Slippi Hub
 
-Standalone Linux build of the SlippiOS shell. It reuses the console shell and
-CLI, but keeps state in `$XDG_DATA_HOME/slippios` and does not touch the OS
-update, Wi-Fi, display, audio or Secure Boot paths.
+Slippi Hub is the standalone Linux build of the SlippiOS shell. It reuses the
+console shell and CLI, but keeps state in `$XDG_DATA_HOME/slippios` and does not
+touch the OS update, Wi-Fi, display, audio or Secure Boot paths.
+
+Internal binaries and paths keep the `slippios` prefix so the USB image and the
+installed bundle stay compatible; the user-facing name is Slippi Hub.
 
 ## Build
 
@@ -11,9 +14,12 @@ editor binary if it is not on `PATH`.
 
 ```sh
 packaging/app/build.sh
+packaging/app/build-appimage.sh   # needs appimagetool
 ```
 
-The bundle is written to `dist/app` and `dist/slippios-app.tar.gz`.
+The bundle is written to `dist/app`, the tarball to
+`dist/slippios-app.tar.gz`, and the AppImage to
+`dist/SlippiHub-<version>-x86_64.AppImage`.
 
 ## Install
 
