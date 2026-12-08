@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	api             = "https://api.github.com/repos/Hero88go/melee-unlocked/releases/latest"
+	api             = "https://api.github.com/repos/Hero88go/melee-unlocked/releases?per_page=10"
 	userAgent       = "SlippiOS/0.2"
 	fallbackVersion = "1.0.64"
 	fallbackURL     = "https://github.com/Hero88go/melee-unlocked/releases/download/v1.0.64/MeleeUnlocked-1.0.64-linux-x86_64.tar.gz"
@@ -67,8 +67,9 @@ func Latest() (Release, error) {
 	if response.StatusCode >= 400 {
 		return Release{}, fmt.Errorf("%s returned %s", api, response.Status)
 	}
-	var payload struct {
+	var payload []struct {
 		TagName string `json:"tag_name"`
+		Draft   bool   `json:"draft"`
 		Assets  []struct {
 			Name               string `json:"name"`
 			BrowserDownloadURL string `json:"browser_download_url"`
@@ -77,15 +78,20 @@ func Latest() (Release, error) {
 	if err := json.NewDecoder(response.Body).Decode(&payload); err != nil {
 		return Release{}, err
 	}
-	for _, asset := range payload.Assets {
-		if strings.HasSuffix(asset.Name, assetSuffix) {
-			return Release{
-				Version: strings.TrimPrefix(payload.TagName, "v"),
-				URL:     asset.BrowserDownloadURL,
-			}, nil
+	for _, release := range payload {
+		if release.Draft {
+			continue
+		}
+		for _, asset := range release.Assets {
+			if strings.HasSuffix(asset.Name, assetSuffix) {
+				return Release{
+					Version: strings.TrimPrefix(release.TagName, "v"),
+					URL:     asset.BrowserDownloadURL,
+				}, nil
+			}
 		}
 	}
-	return Release{}, errors.New("no Linux asset in the latest Melee Unlocked release")
+	return Release{}, errors.New("no Linux asset in recent Melee Unlocked releases")
 }
 
 // Ensure installs the native build under the app data directory. Existing
