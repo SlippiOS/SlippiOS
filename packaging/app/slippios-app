@@ -18,7 +18,9 @@ export SDL_JOYSTICK_HIDAPI_GAMECUBE=1
 export SDL_HIDAPI_LIBUSB_GAMECUBE=1
 
 # Slippi Dolphin still uses XWayland. Force 1x toolkit scaling so a 4K desktop
-# at 3x does not make the render surface 3x the output size.
+# at 3x does not make the render surface 3x the output size. Stable uses GTK,
+# so keep it on X11 explicitly; the Godot shell does not read these.
+export GDK_BACKEND=x11
 export GDK_SCALE=1
 export GDK_DPI_SCALE=1
 export QT_AUTO_SCREEN_SCALE_FACTOR=0

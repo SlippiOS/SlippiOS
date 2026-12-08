@@ -60,10 +60,10 @@ respect `SLIPPIOS_AUTOPLAY`. Hold A during the splash to open the menu.
 
 ## Wayland and XWayland scaling
 
-The Godot shell runs natively on Wayland. Slippi Dolphin still forces XCB, so
-the launcher sets `GDK_SCALE=1` and `QT_SCALE_FACTOR=1` for the game. Without
-that, a 4K desktop at 3x can make the game render at three times the output
-size. The Dolphin GUI is small at 1x; use the SlippiOS settings screens for
+The Godot shell runs natively on Wayland. Slippi Dolphin still uses XWayland,
+so the launcher sets `GDK_BACKEND=x11`, `GDK_SCALE=1` and `QT_SCALE_FACTOR=1`
+for the game. Without that, a 4K desktop at 3x can make the game render at
+three times the output size. The Dolphin GUI is small at 1x; use the SlippiOS settings screens for
 normal changes.
 
 Slippi mainline beta still forces XCB in `Source/Core/DolphinQt/Main.cpp`; it
