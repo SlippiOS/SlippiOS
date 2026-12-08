@@ -1,0 +1,44 @@
+# ADR-0009: Ship the standalone app from the same repository
+
+| | |
+|---|---|
+| **Status** | Accepted |
+| **Date** | 2026-12-08 |
+| **Deciders** | Ryan Wendell |
+
+## Context
+
+The TV runs Fedora, KDE Plasma Bigscreen and Pegasus. It needs the controller
+setup, ROM picker and Slippi Dolphin launch flow from SlippiOS without booting
+the USB image. The shell and CLI are already Linux programs; the image adds
+NixOS modules, A/B updates, Secure Boot, Wi-Fi setup and release tooling.
+
+Keeping the app in a separate repository would either duplicate the shell and
+CLI or make the image consume a second project. The controller profiles,
+settings schema and theme are shared, and the app is still changing with them.
+
+## Decision
+
+Build the standalone app from the existing shell, CLI and profiles. Add
+`SLIPPIOS_MODE=app`, keep state under `$XDG_DATA_HOME/slippios`, hide the OS-only
+screens, and ship `packaging/app/` as a tarball with a launcher and a portable
+Slippi AppImage runner.
+
+Move image build, flash and release tooling to `os/tooling/` with its own Go
+module. Keep the NixOS image in this repository for now. Extract a
+`SlippiOS-image` repository only when the image needs a release cadence or
+owners that are independent of the app; the `os/tooling` boundary makes that
+move mechanical.
+
+The app forces `GDK_SCALE=1` and `QT_SCALE_FACTOR=1` for Slippi Dolphin. Stable
+and mainline beta both run through XWayland and otherwise turn a 3x desktop
+scale into a 3x-sized render surface.
+
+## Consequences
+
+- One source of truth for controller profiles, settings and shared assets.
+- The USB image keeps using the same CLI and shell packages.
+- The app has no self-updater or A/B slot; updating means replacing the bundle.
+- OS-only actions remain in the CLI for the image and are hidden in app mode.
+- If the app gains an independent release cadence, the app/backend and `os/`
+  trees can be split without moving shared code again.
