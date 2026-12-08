@@ -71,8 +71,9 @@ does not currently improve Wayland support over stable.
 
 ## Notes
 
-- The portable `slippi-appimage-run` extracts Slippi AppImages to
-  `$XDG_CACHE_HOME/slippios/appimage` and removes the bundled `libsystemd` so
-  Fedora's newer `libmount` can load.
+- The portable `slippi-appimage-run` extracts Slippi AppImages into the
+  Dolphin profile cache (`users/default/cache/slippios/appimage` under
+  `SLIPPIOS_DATA`) and removes the bundled `libsystemd` so Fedora's newer
+  `libmount` can load.
 - The app updates Dolphin on demand with `slippios update`; there is no
   self-updater or A/B system update.

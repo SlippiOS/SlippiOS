@@ -41,6 +41,9 @@ mise run run:image
 mise run test
 ```
 
+The standalone Linux app (the shell plus CLI without the USB image) is built
+with `packaging/app/build.sh`; it needs Godot 4.3 and matching export templates.
+
 No Docker or system Nix is required. Install `curl`, `xz`, and `bubblewrap`;
 image builds fall back to nix-portable. `run:image` can provision QEMU and xz
 through Nix, but a distro `qemu` is faster.
