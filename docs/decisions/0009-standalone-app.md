@@ -28,6 +28,12 @@ screens, and ship `packaging/app/` as a tarball and AppImage with a launcher
 and a portable Slippi AppImage runner. The GitHub release workflow attaches
 both artifacts.
 
+The game build is selectable as stable, beta, or native. Native is the Melee
+Unlocked Linux source port, downloaded at runtime from its own GitHub releases
+into `$SLIPPIOS_DATA/system/apps/native`. It is not bundled or redistributed,
+and keeps its own settings, saves and replays. Native runs through X11 for
+60 fps; its SDL2 Wayland path currently drops frames on the TV.
+
 Move image build, flash and release tooling to `os/tooling/` with its own Go
 module. Keep the NixOS image in this repository for now. Extract a
 `SlippiOS-image` repository only when the image needs a release cadence or

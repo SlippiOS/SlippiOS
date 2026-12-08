@@ -17,6 +17,7 @@ import (
 	"github.com/SlippiOS/SlippiOS/backend/internal/desktop"
 	dolphinpkg "github.com/SlippiOS/SlippiOS/backend/internal/dolphin"
 	"github.com/SlippiOS/SlippiOS/backend/internal/gecko"
+	"github.com/SlippiOS/SlippiOS/backend/internal/native"
 	"github.com/SlippiOS/SlippiOS/backend/internal/settings"
 	"github.com/SlippiOS/SlippiOS/backend/internal/stable"
 	"github.com/spf13/cobra"
@@ -32,7 +33,7 @@ func newPlayCommand(mode *modes) *cobra.Command {
 	options := playOptions{}
 	command := &cobra.Command{
 		Use:   "play",
-		Short: "Launch Slippi Dolphin with the selected image",
+		Short: "Launch the selected Melee build with the selected image",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return runPlay(mode, options)
@@ -46,22 +47,9 @@ func newPlayCommand(mode *modes) *cobra.Command {
 
 func runPlay(mode *modes, options playOptions) error {
 	paths := settings.DefaultPaths()
-	if installed, _ := paths.InstallLogin(settings.Defaults()); !installed && options.requireLogin {
-		return mode.fail("not signed in")
-	}
 	values, err := paths.Load()
 	if err != nil {
 		return mode.fail("no game image")
-	}
-	if err := gecko.EnsureQuitCode(paths.ProfileDir); err != nil {
-		return mode.fail(err.Error())
-	}
-	if changed, err := controllers.NormalizeProfiles(values, paths.DolphinDir); err != nil {
-		return mode.fail(err.Error())
-	} else if changed {
-		if err := paths.Save(values); err != nil {
-			return mode.fail(err.Error())
-		}
 	}
 	game, _ := values["game"].(map[string]any)
 	raw, _ := game["iso"].(string)
@@ -73,15 +61,37 @@ func runPlay(mode *modes, options playOptions) error {
 		return mode.fail(reason)
 	}
 	iso := paths.ISOPath(raw)
-
-	width, height := 640, 480
-	if w, h, err := desktop.CurrentResolution(); err == nil {
-		width, height = w, h
-	}
 	dolphinSettings, _ := values["dolphin"].(map[string]any)
 	build := "stable"
 	if value, ok := dolphinSettings["build"].(string); ok && value != "" {
 		build = value
+	}
+	if build == "native" {
+		dir, err := native.Ensure(paths.DataDir, nil, func(message string) {
+			fmt.Fprintln(mode.stderr(), message)
+		})
+		if err != nil {
+			return mode.fail(err.Error())
+		}
+		return runNative(mode, paths, dir, iso, options)
+	}
+
+	if installed, _ := paths.InstallLogin(settings.Defaults()); !installed && options.requireLogin {
+		return mode.fail("not signed in")
+	}
+	if err := gecko.EnsureQuitCode(paths.ProfileDir); err != nil {
+		return mode.fail(err.Error())
+	}
+	if changed, err := controllers.NormalizeProfiles(values, paths.DolphinDir); err != nil {
+		return mode.fail(err.Error())
+	} else if changed {
+		if err := paths.Save(values); err != nil {
+			return mode.fail(err.Error())
+		}
+	}
+	width, height := 640, 480
+	if w, h, err := desktop.CurrentResolution(); err == nil {
+		width, height = w, h
 	}
 	var appimage string
 	var userDir string
@@ -227,6 +237,75 @@ func shaderModeArg(values map[string]any) string {
 	return strconv.FormatInt(dolphinpkg.ShaderModeValue(mode), 10)
 }
 
+func runNative(mode *modes, paths settings.Paths, dir, iso string, options playOptions) error {
+	logDir := filepath.Join(paths.ProfileDir, "logs")
+	logPath := filepath.Join(logDir, "native.log")
+	var logFile *os.File
+	if err := os.MkdirAll(logDir, 0o755); err == nil {
+		if file, err := os.Create(logPath); err == nil {
+			logFile = file
+			defer logFile.Close()
+		}
+	}
+
+	command := exec.Command(filepath.Join(dir, "MeleeUnlocked"),
+		"--play", "--iso", iso, "--fullscreen")
+	command.Dir = dir
+	environment := os.Environ()
+	if os.Getenv("SDL_VIDEODRIVER") == "" {
+		// XWayland sustains 60 fps on the TV; the Wayland driver currently
+		// drops frames in the native build.
+		environment = append(environment, "SDL_VIDEODRIVER=x11")
+	}
+	command.Env = environment
+	if logFile != nil {
+		command.Stdout = logFile
+		command.Stderr = logFile
+	} else {
+		command.Stdout = os.Stdout
+		command.Stderr = os.Stderr
+	}
+	command.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+
+	if err := command.Start(); err != nil {
+		return mode.fail(err.Error())
+	}
+	done := make(chan struct{})
+	var windowSeen atomic.Bool
+	if options.readyFile != "" {
+		go watchDolphinWindow(options.readyFile, done, &windowSeen)
+	}
+	if options.cancelFile != "" {
+		go watchCancel(options.cancelFile, command.Process.Pid, done)
+	}
+	err := command.Wait()
+	close(done)
+	if options.cancelFile != "" {
+		_ = os.Remove(options.cancelFile)
+	}
+	if options.readyFile != "" && windowSeen.Load() {
+		_ = os.WriteFile(options.readyFile, []byte("ready\n"), 0o644)
+	}
+	returncode := 0
+	if err != nil {
+		var exitError *exec.ExitError
+		if !errors.As(err, &exitError) {
+			return mode.fail(err.Error())
+		}
+		returncode = exitError.ExitCode()
+	}
+	return mode.emit(map[string]any{
+		"ok": returncode == 0, "iso": iso, "returncode": returncode, "build": "native",
+	}, func() {
+		if returncode == 0 {
+			mode.println("Melee Unlocked exited cleanly.")
+		} else {
+			mode.printf("Melee Unlocked exited with status %d.\n", returncode)
+			mode.println("Log: " + logPath)
+		}
+	})
+}
+
 func runDolphin(paths settings.Paths, appimage, userDir string, arguments []string, readyFile, cancelFile string) (int, error) {
 	environment := os.Environ()
 	runtime := fmt.Sprintf("/run/user/%d", os.Getuid())
@@ -370,7 +449,7 @@ func dolphinWindowVisible() bool {
 	// mainline uses a Dolphin title. Exclude the shell's "SlippiOS Shell".
 	if _, err := exec.LookPath("xdotool"); err == nil {
 		output, err := exec.Command("xdotool", "search", "--onlyvisible", "--name",
-			`Faster Melee|Dolphin|Slippi \(`).Output()
+			`Faster Melee|Dolphin|Slippi \(|Melee Unlocked`).Output()
 		if err == nil && strings.TrimSpace(string(output)) != "" {
 			return true
 		}
@@ -400,7 +479,8 @@ func windowVisibleByXprop() bool {
 		}
 		if strings.Contains(text, "Faster Melee") ||
 			strings.Contains(text, "Dolphin") ||
-			strings.Contains(text, "Slippi (") {
+			strings.Contains(text, "Slippi (") ||
+			strings.Contains(text, "Melee Unlocked") {
 			return true
 		}
 	}

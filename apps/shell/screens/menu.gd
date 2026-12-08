@@ -11,7 +11,7 @@ func present() -> void:
 	if current != "":
 		current = current.get_file()
 	button(("Play — %s" % current) if current != "" else "Play", app.on_play)
-	if Paths.app_mode():
+	if Paths.app_mode() and not app.native_build():
 		button("Controllers", app.show_controllers)
 
 	section("Library")

@@ -11,6 +11,7 @@ const TERMINAL_EXIT := 44
 const EDITOR_EXIT := 45
 const REPLAY_EXIT := 47
 const GAME_READY_EXIT := 48
+const NATIVE_EXIT := 49
 
 var app
 var _launch_pid := -1
@@ -65,6 +66,15 @@ func launch_game() -> void:
 	var ready := await _ensure_dolphin(status, bar)
 	if not ready:
 		return
+	app.refresh_status()
+	if app.native_build():
+		# Melee Unlocked owns the adapter and its own SDL window. Exit before
+		# starting it, then let the wrapper run `slippios play` and wait.
+		bar.value = 100
+		status.text = "Starting Melee Unlocked…"
+		await app.get_tree().create_timer(0.2).timeout
+		app.get_tree().quit(GAME_EXIT)
+		return
 	if app.adapter_present():
 		# The GameCube adapter is exclusive; Godot must exit before Dolphin
 		# opens it. The wrapper relaunches the shell when Dolphin exits.
@@ -78,6 +88,10 @@ func launch_game() -> void:
 
 func open_dolphin_settings() -> void:
 	await _prepare_dolphin("Opening Dolphin settings…", DOLPHIN_EXIT)
+
+
+func open_native_settings() -> void:
+	await _prepare_dolphin("Opening Melee Unlocked settings…", NATIVE_EXIT)
 
 
 func _prepare_dolphin(starting: String, exit_code: int) -> void:
@@ -111,7 +125,11 @@ func _progress_bar() -> ProgressBar:
 func _ensure_dolphin(status: Label, bar: ProgressBar) -> bool:
 	var progress_path := Paths.system_path("dolphin-progress.json")
 	DirAccess.remove_absolute(progress_path)
-	var pid := Cli.start(["apps", "install", "--progress", progress_path])
+	app.refresh_status()
+	var args := ["apps", "install", "--progress", progress_path]
+	if Paths.app_mode() and app.native_build():
+		args.append("--native")
+	var pid := Cli.start(args)
 	if pid <= 0:
 		_start_error("Could not start the Slippi Dolphin update.")
 		return false
@@ -234,6 +252,15 @@ func _show_progress(data: Dictionary, status: Label, bar: ProgressBar) -> void:
 		"playback":
 			bar.value = 66
 			status.text = "Downloading the playback build…"
+		"native":
+			var native_total := float(data.get("total", 0))
+			var native_done := float(data.get("done", 0))
+			if native_total > 0:
+				bar.value = clampf(70.0 + native_done / native_total * 30.0, 0.0, 100.0)
+				status.text = "Downloading Melee Unlocked… %d%%" % int(native_done / native_total * 100.0)
+			else:
+				bar.value = 70
+				status.text = "Downloading Melee Unlocked…"
 		"ready":
 			bar.value = 100
 			status.text = "Preparing…"

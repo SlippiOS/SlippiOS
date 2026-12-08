@@ -46,7 +46,8 @@ mise run test
 
 The standalone Linux app is branded **Slippi Hub** and built from
 `packaging/app/`; it needs Godot 4.3 and matching export templates. It reuses
-the shell and CLI without the USB image.
+the shell and CLI without the USB image, and can launch Slippi Dolphin
+stable/beta or the Melee Unlocked native Linux port.
 
 No Docker or system Nix is required. Install `curl`, `xz`, and `bubblewrap`;
 image builds fall back to nix-portable. `run:image` can provision QEMU and xz

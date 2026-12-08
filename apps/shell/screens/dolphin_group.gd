@@ -8,6 +8,14 @@ func present() -> void:
 	clear()
 	var settings: Dictionary = cli(["settings", "show"]).get("settings", {})
 	var dolphin: Dictionary = settings.get("dolphin", {})
+	if text_value(dolphin.get("build"), "stable") == "native" and group != "gameplay":
+		title("MELEE UNLOCKED", 40)
+		label("The native build uses its own controller, video and audio settings.", 0.7)
+		button("Native settings", app.open_native_settings)
+		button("Gameplay", app.show_dolphin_group.bind("gameplay"))
+		button("Back", app.show_settings)
+		focus()
+		return
 	match group:
 		"graphics":
 			_graphics(dolphin)
@@ -22,12 +30,16 @@ func present() -> void:
 
 
 func _gameplay(dolphin: Dictionary) -> void:
-	title("DOLPHIN GAMEPLAY", 40)
-	button("Build: %s" % text_value(dolphin.get("build"), "stable"),
-		_cycle.bind("build", ["stable", "beta"]))
-	label("Stable is FM-Slippi. Beta is Mainline.", 0.6)
-	button("Controller Settings", app.show_controllers)
-	label("Assign each GameCube port to an adapter, a pad, or the keyboard.", 0.6)
+	title("GAMEPLAY", 40)
+	var build := text_value(dolphin.get("build"), "stable")
+	button("Build: %s" % build, _cycle.bind("build", ["stable", "beta", "native"]))
+	label("Stable is FM-Slippi. Beta is Mainline. Native is Melee Unlocked.", 0.6)
+	if build == "native":
+		label("Melee Unlocked runs natively. Its controller, video, audio and online settings are in its own panel.", 0.65)
+		button("Native settings", app.open_native_settings)
+	else:
+		button("Controller Settings", app.show_controllers)
+		label("Assign each GameCube port to an adapter, a pad, or the keyboard.", 0.6)
 
 
 func _graphics(dolphin: Dictionary) -> void:
@@ -128,9 +140,10 @@ func _cycle(key: String, choices: Array) -> void:
 	var next: Variant = choices[(index + 1) % choices.size()]
 	var saved := cli(["settings", "set", "dolphin." + key, str(next)])
 	if not saved.get("ok", false):
-		toast(str(saved.get("error", "Could not save the Dolphin setting.")), "error")
+		toast(str(saved.get("error", "Could not save the game build.")), "error")
 		app.show_dolphin_group(group)
 		return
+	app.refresh_status()
 	app.show_dolphin_group(group)
 
 

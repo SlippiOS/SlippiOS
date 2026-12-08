@@ -47,7 +47,10 @@ func text() -> String:
 	var account: String = "signed in" if login.get("signed_in", false) else "not signed in"
 	var build: String = app.text_value(dolphin.get("build"), "stable")
 	var version: String
-	if build == "beta":
+	if build == "native":
+		var native_apps: Dictionary = app.status.get("apps", {}).get("native", {})
+		version = "Melee Unlocked %s" % app.text_value(native_apps.get("version"), "not installed")
+	elif build == "beta":
 		version = "beta %s" % app.text_value(dolphin.get("current"), "not installed")
 	else:
 		version = "stable %s" % app.text_value(dolphin.get("stable_version"), "not installed")

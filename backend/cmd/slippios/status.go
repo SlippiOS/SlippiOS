@@ -44,6 +44,9 @@ func statusPayload() map[string]any {
 			summary["refresh_hz"] = display["refresh_hz"]
 			summary["resolution"] = display["resolution"]
 		}
+		if dolphin, ok := values["dolphin"].(map[string]any); ok {
+			summary["dolphin"] = dolphin
+		}
 	} else if _, statErr := os.Stat(paths.SettingsFile); statErr == nil {
 		summary["error"] = loadErr.Error()
 	}

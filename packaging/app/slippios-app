@@ -82,6 +82,10 @@ while true; do
 		rm -f "$data/system/game.pid"
 		continue_or_exit
 		;;
+	49)
+		"$SLIPPIOS_CLI" native config >>"$log" 2>&1 || true
+		continue_or_exit
+		;;
 	*)
 		exit "$code"
 		;;

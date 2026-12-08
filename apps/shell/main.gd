@@ -612,6 +612,10 @@ func open_dolphin_settings() -> void:
 	await actions.open_dolphin_settings()
 
 
+func open_native_settings() -> void:
+	await actions.open_native_settings()
+
+
 func open_terminal() -> void:
 	await actions.open_terminal()
 
@@ -640,6 +644,12 @@ func adapter_present() -> bool:
 
 func needs_setup() -> bool:
 	return shell_status.needs_setup()
+
+
+func native_build() -> bool:
+	var settings: Dictionary = status.get("settings", {})
+	var dolphin: Dictionary = settings.get("dolphin", {})
+	return str(dolphin.get("build", "stable")) == "native"
 
 
 # True when there is a wired interface or an existing network address. Polls

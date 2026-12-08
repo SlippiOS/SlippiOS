@@ -38,9 +38,28 @@ is set.
 /srv/services/emulators/slippios/bin/slippios-app
 ```
 
-The launcher starts the Godot shell, handles the shell-to-Dolphin exit codes,
-and exits after the game so Pegasus gets focus back. Set `SLIPPIOS_RELAUNCH=1`
-to return to the SlippiOS menu after Melee.
+The launcher starts the Godot shell, handles the shell-to-game exit codes, and
+exits after the game so Pegasus gets focus back. Set `SLIPPIOS_RELAUNCH=1` to
+return to the Slippi Hub menu after Melee.
+
+## Builds
+
+**Settings → Game → Gameplay → Build** selects one of:
+
+- **stable**: FM-Slippi / Slippi Dolphin.
+- **beta**: Slippi Mainline Dolphin.
+- **native**: [Melee Unlocked](https://github.com/Hero88go/melee-unlocked), a
+  native Linux source port with Slippi/YouGame online. The app downloads its
+  Linux release into `$SLIPPIOS_DATA/system/apps/native` on first use and keeps
+  its settings, saves and replays there. Use **Native settings** or F1 in game
+  for its controller, video, audio and online settings. The app's Dolphin
+  controller/Gecko settings do not apply to this build.
+
+`packaging/app/build.sh` does not include the native build in the bundle; it is
+fetched from the Melee Unlocked GitHub releases at runtime. `slippios apps
+install --native` installs it explicitly. If the adapter is not detected, the
+native package's `51-melee-unlocked-gc-adapter.rules` udev rule needs to be
+installed by an administrator.
 
 Useful environment variables:
 
@@ -69,11 +88,16 @@ respect `SLIPPIOS_AUTOPLAY`. Hold A during the splash to open the menu.
 The Godot shell runs natively on Wayland. Slippi Dolphin still uses XWayland,
 so the launcher sets `GDK_BACKEND=x11`, `GDK_SCALE=1` and `QT_SCALE_FACTOR=1`
 for the game. Without that, a 4K desktop at 3x can make the game render at
-three times the output size. The Dolphin GUI is small at 1x; use the SlippiOS settings screens for
-normal changes.
+three times the output size. The Dolphin GUI is small at 1x; use the Slippi Hub
+settings screens for normal changes.
 
 Slippi mainline beta still forces XCB in `Source/Core/DolphinQt/Main.cpp`; it
 does not currently improve Wayland support over stable.
+
+Melee Unlocked is forced through X11 (`SDL_VIDEODRIVER=x11`) because its SDL2
+Wayland path currently drops below 60 fps on the TV. It is fullscreen at the
+native 4K size and does not use the 3x DPI scaling that crops XWayland Dolphin.
+Set `SDL_VIDEODRIVER=wayland` yourself to test the native Wayland path.
 
 ## Notes
 

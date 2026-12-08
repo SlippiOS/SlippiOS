@@ -7,6 +7,7 @@ import (
 
 	"github.com/SlippiOS/SlippiOS/backend/internal/apps"
 	"github.com/SlippiOS/SlippiOS/backend/internal/dolphin"
+	"github.com/SlippiOS/SlippiOS/backend/internal/native"
 	"github.com/SlippiOS/SlippiOS/backend/internal/replay"
 	"github.com/SlippiOS/SlippiOS/backend/internal/settings"
 	"github.com/spf13/cobra"
@@ -14,6 +15,7 @@ import (
 
 type appsInstallOptions struct {
 	progress string
+	native   bool
 }
 
 func newAppsCommand(mode *modes) *cobra.Command {
@@ -50,6 +52,7 @@ func newAppsInstallCommand(mode *modes) *cobra.Command {
 		},
 	}
 	command.Flags().StringVar(&options.progress, "progress", "", "write download progress as JSON to this file")
+	command.Flags().BoolVar(&options.native, "native", false, "also install the Melee Unlocked native build")
 	return command
 }
 
@@ -94,12 +97,18 @@ func appsStatusPayload() map[string]any {
 		"path":      playbackPath,
 		"version":   playbackVersion,
 	}
+	nativeInfo := map[string]any{
+		"installed": native.Installed(paths.DataDir),
+		"path":      native.Binary(paths.DataDir),
+		"version":   native.Version(paths.DataDir),
+	}
 
 	return map[string]any{
 		"ok":        true,
 		"stable":    stable,
 		"beta":      beta,
 		"playback":  playback,
+		"native":    nativeInfo,
 		"installed": stable["installed"] == true && betaInstalled && playbackInstalled,
 	}
 }
@@ -113,8 +122,8 @@ func fileStatus(path string) map[string]any {
 }
 
 func printAppsStatus(mode *modes, payload map[string]any) {
-	labels := map[string]string{"stable": "Stable", "beta": "Beta", "playback": "Playback"}
-	for _, name := range []string{"stable", "beta", "playback"} {
+	labels := map[string]string{"stable": "Stable", "beta": "Beta", "playback": "Playback", "native": "Native"}
+	for _, name := range []string{"stable", "beta", "playback", "native"} {
 		info := payload[name].(map[string]any)
 		state := "missing"
 		if info["installed"] == true {
@@ -161,6 +170,20 @@ func runAppsInstall(mode *modes, options appsInstallOptions) error {
 		return mode.fail(err.Error())
 	}
 
+	nativePath := ""
+	nativeVersion := ""
+	if options.native {
+		report(map[string]any{"phase": "native"})
+		nativePath, err = native.Ensure(paths.DataDir, func(done, total int64) {
+			report(map[string]any{"phase": "native", "done": done, "total": total})
+		}, log)
+		if err != nil {
+			report(map[string]any{"phase": "error", "error": err.Error()})
+			return mode.fail(err.Error())
+		}
+		nativeVersion = native.Version(paths.DataDir)
+	}
+
 	report(map[string]any{"phase": "ready"})
 	betaVersion, _ := dolphinPaths.CurrentTag()
 	playbackVersion := readTrimmed(filepath.Join(replay.PlaybackPath(paths.DataDir), ".version"))
@@ -172,7 +195,15 @@ func runAppsInstall(mode *modes, options appsInstallOptions) error {
 			"path":    playbackPath,
 			"version": playbackVersion,
 		},
+		"native": map[string]any{
+			"path":    nativePath,
+			"version": nativeVersion,
+		},
 	}, func() {
-		mode.println("Installed stable, beta, and playback apps.")
+		if options.native {
+			mode.println("Installed stable, beta, playback, and native apps.")
+		} else {
+			mode.println("Installed stable, beta, and playback apps.")
+		}
 	})
 }

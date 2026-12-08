@@ -54,6 +54,7 @@ func newRootCommand() *cobra.Command {
 		newControllersCommand(mode),
 		newGeckoCommand(mode),
 		newReplayCommand(mode),
+		newNativeCommand(mode),
 		newDisplayCommand(mode),
 		newAudioCommand(mode),
 		newPoweroffCommand(mode),
