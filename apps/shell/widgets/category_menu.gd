@@ -86,11 +86,15 @@ func pane_title(text: String) -> void:
 	_pane.add_child(spacer)
 
 
-func pane_button(text: String, callback: Callable) -> void:
+func pane_button(text: String, callback: Callable, disabled: bool = false) -> void:
 	var node := Button.new()
 	node.text = text
 	node.custom_minimum_size = Vector2(0, 46)
-	node.pressed.connect(callback)
+	node.disabled = disabled
+	if disabled:
+		node.add_theme_color_override("font_disabled_color", Color(SlippiTheme.text, 0.35))
+	else:
+		node.pressed.connect(callback)
 	_pane.add_child(node)
 
 
@@ -119,7 +123,7 @@ func _wire_focus(index: int) -> void:
 	var active: Button = _rail.get_child(index) as Button
 	var pane_buttons: Array[Button] = []
 	for child in _pane.get_children():
-		if child is Button:
+		if child is Button and not child.disabled:
 			pane_buttons.append(child)
 
 	for position in pane_buttons.size():

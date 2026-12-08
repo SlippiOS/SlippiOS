@@ -12,6 +12,9 @@ var _settings: Dictionary = {}
 
 func _categories() -> Array:
 	if Paths.app_mode():
+		var dolphin: Dictionary = _settings.get("dolphin", {})
+		if str(dolphin.get("build", "stable")) == "native":
+			return ["Game"]
 		return ["Game", "Advanced"]
 	return ["Display & Audio", "Dolphin", "Network", "System", "Advanced"]
 
@@ -58,7 +61,10 @@ func _dolphin(menu: CategoryMenu) -> void:
 	var dolphin: Dictionary = _settings.get("dolphin", {})
 	if text_value(dolphin.get("build"), "stable") == "native":
 		menu.pane_button("Native settings", app.open_native_settings)
-		menu.pane_hint("Melee Unlocked has its own settings panel.")
+		menu.pane_button("Dolphin Graphics (unavailable)", Callable(), true)
+		menu.pane_button("Dolphin Audio (unavailable)", Callable(), true)
+		menu.pane_button("Dolphin Advanced (unavailable)", Callable(), true)
+		menu.pane_hint("Dolphin settings are disabled while the native build is selected.")
 		return
 	menu.pane_button("Graphics", app.show_dolphin_group.bind("graphics"))
 	menu.pane_button("Audio", app.show_dolphin_group.bind("audio"))

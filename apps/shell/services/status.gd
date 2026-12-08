@@ -16,6 +16,8 @@ func refresh() -> void:
 
 func needs_setup() -> bool:
 	var settings: Dictionary = app.status.get("settings", {})
+	if Paths.app_mode() and app.native_build():
+		return str(settings.get("native_iso", "")) == ""
 	return not settings.get("exists", false) or not settings.get("iso_valid", false)
 
 
@@ -43,18 +45,25 @@ func text() -> String:
 	var settings: Dictionary = app.status.get("settings", {})
 	var login: Dictionary = app.status.get("login", {})
 	var dolphin: Dictionary = app.status.get("dolphin", {})
-	var game: String = "ready" if settings.get("iso_valid", false) else str(settings.get("iso_reason", "not configured"))
-	var account: String = "signed in" if login.get("signed_in", false) else "not signed in"
 	var build: String = app.text_value(dolphin.get("build"), "stable")
-	var version: String
+	var lines: PackedStringArray
 	if build == "native":
 		var native_apps: Dictionary = app.status.get("apps", {}).get("native", {})
-		version = "Melee Unlocked %s" % app.text_value(native_apps.get("version"), "not installed")
-	elif build == "beta":
-		version = "beta %s" % app.text_value(dolphin.get("current"), "not installed")
+		var native_iso: String = app.text_value(settings.get("native_iso"), "")
+		var game: String = "vanilla Melee not found" if native_iso == "" else native_iso.get_file()
+		lines = PackedStringArray([
+			"Game: %s" % game,
+			"Build: Melee Unlocked %s" % app.text_value(native_apps.get("version"), "not installed"),
+		])
 	else:
-		version = "stable %s" % app.text_value(dolphin.get("stable_version"), "not installed")
-	var lines := PackedStringArray(["Game: %s" % game, "Login: %s" % account, "Dolphin: %s" % version])
+		var game: String = "ready" if settings.get("iso_valid", false) else str(settings.get("iso_reason", "not configured"))
+		var account: String = "signed in" if login.get("signed_in", false) else "not signed in"
+		var version: String
+		if build == "beta":
+			version = "beta %s" % app.text_value(dolphin.get("current"), "not installed")
+		else:
+			version = "stable %s" % app.text_value(dolphin.get("stable_version"), "not installed")
+		lines = PackedStringArray(["Game: %s" % game, "Login: %s" % account, "Dolphin: %s" % version])
 	var os: Dictionary = app.status.get("os", {})
 	var os_version: String = app.text_value(os.get("version"), "")
 	if os_version != "":

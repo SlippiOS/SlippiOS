@@ -55,6 +55,11 @@ return to the Slippi Hub menu after Melee.
   for its controller, video, audio and online settings. The app's Dolphin
   controller/Gecko settings do not apply to this build.
 
+Native is vanilla Melee only. Melee Unlocked's Linux disc loader rejects the
+Training Mode CE ISO (`GTME01`); the app auto-selects the vanilla `GALE01`
+image, hides the ROM picker, and disables the Dolphin settings while native is
+selected. Switch back to stable or beta for Training Mode and other mods.
+
 `packaging/app/build.sh` does not include the native build in the bundle; it is
 fetched from the Melee Unlocked GitHub releases at runtime. `slippios apps
 install --native` installs it explicitly. If the adapter is not detected, the

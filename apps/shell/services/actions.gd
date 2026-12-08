@@ -52,7 +52,12 @@ func cancel_launch() -> void:
 func launch_game() -> void:
 	if app._busy:
 		return
-	if app.needs_setup():
+	app.refresh_status()
+	if app.native_build():
+		if str(app.status.get("settings", {}).get("native_iso", "")) == "":
+			_start_error("Native build requires a vanilla Melee 1.02 ISO. Switch to stable or beta to choose an image.")
+			return
+	elif app.needs_setup():
 		app.toast("No valid game image yet.")
 		app.show_setup()
 		return

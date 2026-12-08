@@ -6,6 +6,16 @@ const Paths := preload("res://services/paths.gd")
 func present() -> void:
 	clear()
 	title("MELEE ROMS", 48)
+	if Paths.app_mode() and app.native_build():
+		var native_settings: Dictionary = app.status.get("settings", {})
+		var native_iso := text_value(native_settings.get("native_iso"), "")
+		if native_iso != "":
+			label("The native build always uses %s. Switch to stable or beta to choose another image." % native_iso.get_file(), 0.8)
+		else:
+			label("The native build needs a vanilla Melee 1.02 ISO. Switch to stable or beta to choose an image.", 0.8)
+		button("Back", app.show_menu)
+		focus()
+		return
 	var settings: Dictionary = app.status.get("settings", {})
 	var current := text_value(settings.get("iso_path"), "")
 	var result := cli(["isos"])

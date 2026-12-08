@@ -76,6 +76,44 @@ func (p Paths) FindISOs() []ISO {
 	return p.findISOs(p.SearchDirs(), maxISOSearchDepth)
 }
 
+// FindMeleeISO returns the first valid image with the NTSC Melee disc ID.
+func (p Paths) FindMeleeISO() (string, bool) {
+	for _, entry := range p.FindISOs() {
+		if entry.Valid && hasGameID(entry.Path, "GALE") {
+			return entry.Path, true
+		}
+	}
+	return "", false
+}
+
+// NativeISO returns the configured native image when it is a Melee disc,
+// otherwise the first vanilla Melee image in the library. Melee Unlocked
+// rejects Training Mode and other mod ISOs at its disc loader.
+func (p Paths) NativeISO(values map[string]any) (string, bool) {
+	game, _ := values["game"].(map[string]any)
+	raw, _ := game["native_iso"].(string)
+	if raw != "" {
+		path := p.ISOPath(raw)
+		if valid, _ := p.ISOStatus(raw); valid && hasGameID(path, "GALE") {
+			return path, true
+		}
+	}
+	return p.FindMeleeISO()
+}
+
+func hasGameID(path, prefix string) bool {
+	file, err := os.Open(path)
+	if err != nil {
+		return false
+	}
+	defer file.Close()
+	header := make([]byte, len(prefix))
+	if _, err := file.ReadAt(header, 0); err != nil {
+		return false
+	}
+	return strings.HasPrefix(strings.ToUpper(string(header)), prefix)
+}
+
 func (p Paths) FindISOsIn(dirs []string) []ISO {
 	return p.findISOs(dirs, -1)
 }

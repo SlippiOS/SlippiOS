@@ -7,6 +7,12 @@ func present() -> void:
 	clear()
 	title("EXPERT TOOLS", 44)
 	if Paths.app_mode():
+		if app.native_build():
+			label("Dolphin tools are disabled in the native build. Use Native settings instead.", 0.7)
+			button("Native settings", app.open_native_settings)
+			button("Back", app.show_settings)
+			focus()
+			return
 		label("Use Dolphin's own GUI for settings not exposed here.", 0.7)
 		button("Open Dolphin GUI", app.open_dolphin_settings)
 		button("Back", app.show_settings)

@@ -265,6 +265,9 @@ func show_setup() -> void:
 	stop_net()
 	setup_flow = true
 	if Paths.app_mode():
+		if native_build():
+			show_menu()
+			return
 		onboarding = true
 		show_controller_setup(false)
 		return
@@ -438,6 +441,9 @@ func start_onboarding() -> void:
 	onboarding = true
 	setup_flow = true
 	if Paths.app_mode():
+		if native_build():
+			show_menu()
+			return
 		show_controller_setup(false)
 		return
 	if not needs_setup():
@@ -540,6 +546,13 @@ func _on_os_update_finished(phase: String, error: String) -> void:
 func after_splash() -> void:
 	if Paths.app_mode():
 		if not onboarded():
+			if native_build():
+				mark_onboarded()
+				onboarding = false
+				setup_flow = false
+				refresh_status()
+				show_menu()
+				return
 			onboarding = true
 			setup_flow = true
 			show_controller_setup(false)
@@ -582,6 +595,9 @@ func after_splash() -> void:
 
 
 func on_play() -> void:
+	if native_build():
+		launch_game()
+		return
 	if needs_setup():
 		if has_valid_isos():
 			toast("Choose a Melee image to play.")

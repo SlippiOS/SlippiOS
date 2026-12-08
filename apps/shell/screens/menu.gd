@@ -7,19 +7,29 @@ func present() -> void:
 	clear()
 	add_content(_wordmark())
 	var settings: Dictionary = app.status.get("settings", {})
-	var current := text_value(settings.get("iso_path"), "")
-	if current != "":
-		current = current.get_file()
-	button(("Play — %s" % current) if current != "" else "Play", app.on_play)
-	if Paths.app_mode() and not app.native_build():
-		button("Controllers", app.show_controllers)
-
-	section("Library")
-	button("Melee ROMs", app.show_roms)
-	button("Replays", app.show_replays)
+	var native: bool = Paths.app_mode() and app.native_build()
+	var play_text := "Play"
+	if native:
+		var native_iso := text_value(settings.get("native_iso"), "")
+		play_text = ("Play — %s" % native_iso.get_file()) if native_iso != "" \
+			else "Play (no vanilla Melee)"
+	else:
+		var current := text_value(settings.get("iso_path"), "")
+		if current != "":
+			play_text = "Play — %s" % current.get_file()
+	button(play_text, app.on_play)
+	if native:
+		button("Native settings", app.open_native_settings)
+	else:
+		if Paths.app_mode():
+			button("Controllers", app.show_controllers)
+		section("Library")
+		button("Melee ROMs", app.show_roms)
+		button("Replays", app.show_replays)
 
 	section("System")
-	button("Account", app.show_account)
+	if not native:
+		button("Account", app.show_account)
 	button("Settings", app.show_settings)
 	button("Quit", app.show_quit)
 

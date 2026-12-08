@@ -51,6 +51,24 @@ func runPlay(mode *modes, options playOptions) error {
 	if err != nil {
 		return mode.fail("no game image")
 	}
+	dolphinSettings, _ := values["dolphin"].(map[string]any)
+	build := "stable"
+	if value, ok := dolphinSettings["build"].(string); ok && value != "" {
+		build = value
+	}
+	if build == "native" {
+		iso, ok := paths.NativeISO(values)
+		if !ok {
+			return mode.fail("native build requires a vanilla Melee 1.02 ISO")
+		}
+		dir, err := native.Ensure(paths.DataDir, nil, func(message string) {
+			fmt.Fprintln(mode.stderr(), message)
+		})
+		if err != nil {
+			return mode.fail(err.Error())
+		}
+		return runNative(mode, paths, dir, iso, options)
+	}
 	game, _ := values["game"].(map[string]any)
 	raw, _ := game["iso"].(string)
 	if raw == "" {
@@ -61,20 +79,6 @@ func runPlay(mode *modes, options playOptions) error {
 		return mode.fail(reason)
 	}
 	iso := paths.ISOPath(raw)
-	dolphinSettings, _ := values["dolphin"].(map[string]any)
-	build := "stable"
-	if value, ok := dolphinSettings["build"].(string); ok && value != "" {
-		build = value
-	}
-	if build == "native" {
-		dir, err := native.Ensure(paths.DataDir, nil, func(message string) {
-			fmt.Fprintln(mode.stderr(), message)
-		})
-		if err != nil {
-			return mode.fail(err.Error())
-		}
-		return runNative(mode, paths, dir, iso, options)
-	}
 
 	if installed, _ := paths.InstallLogin(settings.Defaults()); !installed && options.requireLogin {
 		return mode.fail("not signed in")

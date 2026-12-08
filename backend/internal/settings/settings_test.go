@@ -117,6 +117,38 @@ func TestISOStatus(t *testing.T) {
 	}
 }
 
+func TestFindMeleeISO(t *testing.T) {
+	paths := PathsFor(t.TempDir())
+	if err := os.MkdirAll(paths.ISODir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for name, id := range map[string]string{
+		"melee.iso": "GALE01",
+		"tm-ce.iso": "GTME01",
+		"other.iso": "GMSE04",
+	} {
+		if err := os.WriteFile(filepath.Join(paths.ISODir, name),
+			gameCubeImage(id, 64), 0o444); err != nil {
+			t.Fatal(err)
+		}
+	}
+	found, ok := paths.FindMeleeISO()
+	if !ok || filepath.Base(found) != "melee.iso" {
+		t.Fatalf("FindMeleeISO = %q, %v", found, ok)
+	}
+	values := Defaults()
+	values["game"].(map[string]any)["native_iso"] = "tm-ce.iso"
+	found, ok = paths.NativeISO(values)
+	if !ok || filepath.Base(found) != "melee.iso" {
+		t.Fatalf("NativeISO fallback = %q, %v", found, ok)
+	}
+	values["game"].(map[string]any)["native_iso"] = "melee.iso"
+	found, ok = paths.NativeISO(values)
+	if !ok || filepath.Base(found) != "melee.iso" {
+		t.Fatalf("NativeISO configured = %q, %v", found, ok)
+	}
+}
+
 func TestFindISOs(t *testing.T) {
 	paths := PathsFor(t.TempDir())
 	if err := os.MkdirAll(paths.ISODir, 0o755); err != nil {

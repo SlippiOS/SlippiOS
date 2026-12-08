@@ -46,6 +46,11 @@ func statusPayload() map[string]any {
 		}
 		if dolphin, ok := values["dolphin"].(map[string]any); ok {
 			summary["dolphin"] = dolphin
+			if build, _ := dolphin["build"].(string); build == "native" {
+				if iso, found := paths.NativeISO(values); found {
+					summary["native_iso"] = iso
+				}
+			}
 		}
 	} else if _, statErr := os.Stat(paths.SettingsFile); statErr == nil {
 		summary["error"] = loadErr.Error()
