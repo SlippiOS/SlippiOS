@@ -204,7 +204,7 @@ SlippiHub-<version>-x86_64.AppImage
 slippi-hub-<version>.tar.gz
 manifest.json
 SHA256SUMS
-SHA256SUMS.app
+SHA256SUMS-app
 ```
 
 The default image is signed for Secure Boot. The `-unsigned` image is the

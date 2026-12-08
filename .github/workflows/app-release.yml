@@ -88,7 +88,7 @@ jobs:
           cp dist/slippios-app.tar.gz "dist/slippi-hub-${version}.tar.gz"
           (cd dist && sha256sum \
             "SlippiHub-${version}-x86_64.AppImage" \
-            "slippi-hub-${version}.tar.gz" > SHA256SUMS.app)
+            "slippi-hub-${version}.tar.gz" > SHA256SUMS-app)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Upload to the release
@@ -101,5 +101,5 @@ jobs:
           gh release upload "$TAG" \
             "dist/SlippiHub-${version}-x86_64.AppImage" \
             "dist/slippi-hub-${version}.tar.gz" \
-            "dist/SHA256SUMS.app" \
+            "dist/SHA256SUMS-app" \
             --clobber
