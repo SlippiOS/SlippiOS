@@ -48,6 +48,18 @@ func TestEnsureCreatesDefaults(t *testing.T) {
 	}
 }
 
+func TestDefaultPathsHonorsISOOverride(t *testing.T) {
+	t.Setenv("SLIPPIOS_DATA", t.TempDir())
+	t.Setenv("SLIPPIOS_ISOS", "/srv/games/roms/ngc")
+	paths := DefaultPaths()
+	if paths.ISODir != "/srv/games/roms/ngc" {
+		t.Fatalf("ISODir = %q", paths.ISODir)
+	}
+	if paths.DataDir == paths.ISODir {
+		t.Fatal("data and ISO dirs should stay separate")
+	}
+}
+
 func TestLoadMigratesSingleController(t *testing.T) {
 	paths := PathsFor(t.TempDir())
 	if err := os.MkdirAll(filepath.Dir(paths.SettingsFile), 0o755); err != nil {

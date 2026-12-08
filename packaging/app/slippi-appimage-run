@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Run a Slippi Dolphin AppImage without FUSE and with a cached extraction.
+# The stable AppImage bundles an old libsystemd that Fedora's libmount rejects;
+# remove it so the host library is used. The AppImage's own libs are otherwise
+# kept, matching the NixOS runner's behavior.
+set -euo pipefail
+
+appimage=$1
+shift
+
+hash=$(sha256sum "$appimage" | awk '{print $1}')
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/slippios/appimage/$hash"
+if [ ! -x "$cache/AppRun" ]; then
+	rm -rf "$cache" "$cache.tmp"
+	mkdir -p "$cache.tmp"
+	(
+		cd "$cache.tmp"
+		"$appimage" --appimage-extract >/dev/null
+	)
+	mv "$cache.tmp/squashfs-root" "$cache"
+	rmdir "$cache.tmp"
+fi
+
+if [ -e "$cache/usr/lib/libsystemd.so.0" ]; then
+	mv "$cache/usr/lib/libsystemd.so.0" "$cache/usr/lib/libsystemd.so.0.bundled"
+fi
+
+exec "$cache/AppRun" "$@"

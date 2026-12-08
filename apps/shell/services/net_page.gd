@@ -8,6 +8,7 @@ signal upload_done
 signal login_done
 
 const Cli := preload("res://services/cli.gd")
+const Paths := preload("res://services/paths.gd")
 
 var pid := -1
 var mode := ""
@@ -27,9 +28,9 @@ func start(next_mode: String) -> void:
 	url = "http://%s:8080/%s/" % [_local_ip(), token]
 	mode = next_mode
 	_timer = 0.0
-	pid = OS.create_process("slippios", PackedStringArray([
+	pid = Cli.start([
 		"net", "--token", token, "--port", "8080", "--mode", next_mode,
-	]))
+	])
 	active = true
 
 
@@ -166,5 +167,4 @@ func _local_ip() -> String:
 
 
 func data_dir() -> String:
-	var configured := OS.get_environment("SLIPPIOS_DATA")
-	return configured if configured != "" else "/data"
+	return Paths.data_dir()

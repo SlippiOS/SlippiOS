@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 # Compatibility wrapper for the Go developer tool.
 set -euo pipefail
-exec go -C "$(dirname "${BASH_SOURCE[0]}")/../backend" run ./cmd/slippios-dev flash "$@"
+exec go -C "$(dirname "${BASH_SOURCE[0]}")/../os/tooling" run ./cmd/slippios-dev flash "$@"

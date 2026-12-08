@@ -17,6 +17,29 @@ import (
 	"github.com/SlippiOS/SlippiOS/backend/internal/settings"
 )
 
+func TestFilterGameIDs(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, id string) settings.ISO {
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, []byte(id), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return settings.ISO{Path: path, Name: name, Valid: true}
+	}
+	melee := write("melee.iso", "GALE01")
+	training := write("training.iso", "GTME01")
+	other := write("other.iso", "GMSE04")
+	entries := []settings.ISO{melee, training, other}
+
+	filtered := filterGameIDs(entries, "GALE,GTME")
+	if len(filtered) != 2 || filtered[0].Path != melee.Path || filtered[1].Path != training.Path {
+		t.Fatalf("filtered = %+v", filtered)
+	}
+	if got := filterGameIDs(entries, ""); len(got) != len(entries) {
+		t.Fatalf("empty filter kept %d of %d", len(got), len(entries))
+	}
+}
+
 func TestReadCredentials(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "credentials.json")
 	if err := os.WriteFile(path, []byte(`{"email":"a@example.com","password":"secret"}`), 0o600); err != nil {

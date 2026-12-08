@@ -2,7 +2,7 @@ extends "res://screens/screen.gd"
 
 
 const CategoryMenu := preload("res://widgets/category_menu.gd")
-const CATEGORIES := ["Display & Audio", "Dolphin", "Network", "System", "Advanced"]
+const Paths := preload("res://services/paths.gd")
 
 static var selected := 0
 
@@ -10,27 +10,36 @@ var _menu: CategoryMenu
 var _settings: Dictionary = {}
 
 
+func _categories() -> Array:
+	if Paths.app_mode():
+		return ["Dolphin", "Advanced"]
+	return ["Display & Audio", "Dolphin", "Network", "System", "Advanced"]
+
+
 func present() -> void:
 	clear()
 	title("SETTINGS", 44)
 	_settings = cli(["settings", "show"]).get("settings", {})
-	_menu = CategoryMenu.new(app, CATEGORIES, _build_category, app.show_menu)
+	var categories := _categories()
+	if selected >= categories.size():
+		selected = 0
+	_menu = CategoryMenu.new(app, categories, _build_category, app.show_menu)
 	_menu.build(selected)
 	_menu.focus_selected()
 
 
 func _build_category(index: int, menu: CategoryMenu) -> void:
 	selected = index
-	match index:
-		0:
+	match str(_categories()[index]):
+		"Display & Audio":
 			_display_audio(menu)
-		1:
+		"Dolphin":
 			_dolphin(menu)
-		2:
+		"Network":
 			_network(menu)
-		3:
+		"System":
 			_system(menu)
-		4:
+		"Advanced":
 			_advanced(menu)
 
 

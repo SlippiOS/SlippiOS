@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/SlippiOS/SlippiOS/backend/internal/host"
+	"github.com/SlippiOS/SlippiOS/os/tooling/internal/host"
 	"github.com/spf13/cobra"
 )
 

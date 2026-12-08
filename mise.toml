@@ -7,91 +7,95 @@ auto_install = true
 
 [tasks."build:image"]
 description = "Build the A/B USB image locally (uses nix-portable if Nix is absent)"
-run = "go -C backend run ./cmd/slippios-dev build image"
+run = "go -C os/tooling run ./cmd/slippios-dev build image"
 
 [tasks."dev:cli"]
 description = "Run the CLI against the local sandbox"
-run = "go -C backend run ./cmd/slippios-dev dev cli"
+run = "go -C os/tooling run ./cmd/slippios-dev dev cli"
 
 [tasks."dev:ssh"]
 description = "SSH into the running dev VM (password: slippios)"
-run = "go -C backend run ./cmd/slippios-dev dev ssh"
+run = "go -C os/tooling run ./cmd/slippios-dev dev ssh"
 
 [tasks."dev:push"]
 description = "Push the CLI and exported shell to the running dev VM"
-run = "go -C backend run ./cmd/slippios-dev dev push"
+run = "go -C os/tooling run ./cmd/slippios-dev dev push"
 
 [tasks."build:image-dev"]
 description = "Build an uncompressed USB image for local boot testing"
-run = "go -C backend run ./cmd/slippios-dev build image --dev"
+run = "go -C os/tooling run ./cmd/slippios-dev build image --dev"
+
+[tasks."build:app"]
+description = "Build the standalone Linux app bundle"
+run = "packaging/app/build.sh"
 
 [tasks."build:image-minimal"]
 description = "Build the minimal USB image (apps install on first boot)"
-run = "go -C backend run ./cmd/slippios-dev build image --minimal"
+run = "go -C os/tooling run ./cmd/slippios-dev build image --minimal"
 
 [tasks."flash:usb"]
 description = "Detect USB media, confirm, and flash the newest dev image"
-run = "go -C backend run ./cmd/slippios-dev flash"
+run = "go -C os/tooling run ./cmd/slippios-dev flash"
 
 [tasks."flash:status"]
 description = "Show the USB flash helper, device, and image state"
-run = "go -C backend run ./cmd/slippios-dev flash status"
+run = "go -C os/tooling run ./cmd/slippios-dev flash status"
 
 [tasks."flash:disable"]
 description = "Remove the passwordless USB flash helper"
-run = "go -C backend run ./cmd/slippios-dev flash disable"
+run = "go -C os/tooling run ./cmd/slippios-dev flash disable"
 
 [tasks."run:image"]
 description = "Boot the newest local USB image in QEMU/UEFI"
-run = "go -C backend run ./cmd/slippios-dev run image"
+run = "go -C os/tooling run ./cmd/slippios-dev run image"
 
 [tasks."stop:image"]
 description = "Power off the running QEMU guest cleanly"
-run = "go -C backend run ./cmd/slippios-dev run stop"
+run = "go -C os/tooling run ./cmd/slippios-dev run stop"
 
 [tasks.clean]
 description = "Delete disposable cache and garbage-collect unreachable Nix paths"
-run = "go -C backend run ./cmd/slippios-dev clean --all"
+run = "go -C os/tooling run ./cmd/slippios-dev clean --all"
 
 [tasks."clean:history"]
 description = "Remove old releases, verification artifacts, stale result links, and GC the Nix store"
-run = "go -C backend run ./cmd/slippios-dev clean --history"
+run = "go -C os/tooling run ./cmd/slippios-dev clean --history"
 
 [tasks."clean:hard"]
 description = "Wipe .cache and the entire nix-portable store (full re-download next time)"
-run = "go -C backend run ./cmd/slippios-dev clean --hard"
+run = "go -C os/tooling run ./cmd/slippios-dev clean --hard"
 
 [tasks."fetch:image"]
 description = "Download and verify the newest published USB image"
-run = "go -C backend run ./cmd/slippios-dev fetch image"
+run = "go -C os/tooling run ./cmd/slippios-dev fetch image"
 
 [tasks."sign:image"]
 description = "Sign a local image for Secure Boot (uses the release vault or SLIPPIOS_SB_KEY)"
-run = "scripts/with-release-secrets go -C backend run ./cmd/slippios-dev sign image"
+run = "scripts/with-release-secrets go -C os/tooling run ./cmd/slippios-dev sign image"
 
 [tasks."sign:uki"]
 description = "Sign a standalone UKI for Secure Boot"
-run = "scripts/with-release-secrets go -C backend run ./cmd/slippios-dev sign uki"
+run = "scripts/with-release-secrets go -C os/tooling run ./cmd/slippios-dev sign uki"
 
 [tasks.release]
 description = "Build, sign, and publish a USB release"
-run = "scripts/with-release-secrets go -C backend run ./cmd/slippios-dev release"
+run = "scripts/with-release-secrets go -C os/tooling run ./cmd/slippios-dev release"
 
 [tasks."release:dev"]
 description = "Build, sign, and publish a dev update to the R2 dev channel"
-run = "scripts/with-release-secrets go -C backend run ./cmd/slippios-dev release dev"
+run = "scripts/with-release-secrets go -C os/tooling run ./cmd/slippios-dev release dev"
 
 [tasks."release:minimal"]
 description = "Build and add the minimal image to an existing release"
-run = "scripts/with-release-secrets go -C backend run ./cmd/slippios-dev release minimal"
+run = "scripts/with-release-secrets go -C os/tooling run ./cmd/slippios-dev release minimal"
 
 [tasks."publish:r2"]
 description = "Publish update assets to Cloudflare R2"
-run = "scripts/with-release-secrets --publish go -C backend run ./cmd/slippios-dev publish r2"
+run = "scripts/with-release-secrets --publish go -C os/tooling run ./cmd/slippios-dev publish r2"
 
 [tasks."publish:sourceforge"]
 description = "Upload full images to SourceForge"
-run = "scripts/with-release-secrets --publish go -C backend run ./cmd/slippios-dev publish sourceforge"
+run = "scripts/with-release-secrets --publish go -C os/tooling run ./cmd/slippios-dev publish sourceforge"
 
 [tasks."secrets:check"]
 description = "Verify the release signing key matches the public certificate"
@@ -99,8 +103,8 @@ run = "scripts/with-release-secrets --check"
 
 [tasks.test]
 description = "Run Go tests and the headless Godot parse"
-run = "go -C backend run ./cmd/slippios-dev test"
+run = "go -C os/tooling run ./cmd/slippios-dev test"
 
 [tasks."nix"]
 description = "Open a Nix shell with the project's tools"
-run = "go -C backend run ./cmd/slippios-dev nix"
+run = "go -C os/tooling run ./cmd/slippios-dev nix"

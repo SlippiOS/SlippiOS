@@ -9,6 +9,7 @@ const Ui := preload("res://services/ui.gd")
 const Toasts := preload("res://services/toast.gd")
 const ShellStatus := preload("res://services/status.gd")
 const Actions := preload("res://services/actions.gd")
+const Paths := preload("res://services/paths.gd")
 
 const BootScreen := preload("res://screens/boot.gd")
 const MenuScreen := preload("res://screens/menu.gd")
@@ -48,7 +49,6 @@ var toasts = Toasts.new()
 var shell_status
 var actions
 
-const ONBOARDED_PATH := "/data/system/onboarded"
 # USB Ethernet adapters can enumerate after the shell starts. Give a wired
 # interface a short, bounded chance to appear before falling back to Wi-Fi.
 const NETWORK_WAIT_MS := 5000
@@ -189,6 +189,11 @@ func _build_base() -> void:
 
 
 func _apply_display() -> void:
+	if Paths.app_mode():
+		_fit_window()
+		_resize_content()
+		await get_tree().process_frame
+		return
 	cli(["display", "apply"])
 	await get_tree().create_timer(0.25).timeout
 	_fit_window()
@@ -197,6 +202,9 @@ func _apply_display() -> void:
 
 
 func _fit_window() -> void:
+	if Paths.app_mode():
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		return
 	var screen := DisplayServer.window_get_current_screen()
 	var size := DisplayServer.screen_get_size(screen)
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
@@ -255,6 +263,10 @@ func show_roms() -> void:
 func show_setup() -> void:
 	stop_net()
 	setup_flow = true
+	if Paths.app_mode():
+		onboarding = true
+		show_controller_setup(false)
+		return
 	_present(SetupScreen.new(self))
 
 
@@ -391,26 +403,42 @@ func skip_setup() -> void:
 	onboarding = false
 	setup_flow = false
 	refresh_status()
-	if shell_status.apps_installed():
+	if Paths.app_mode():
+		finish_app_setup()
+	elif shell_status.apps_installed():
 		show_menu()
 	else:
 		start_app_install()
 
 
 func onboarded() -> bool:
-	return FileAccess.file_exists(ONBOARDED_PATH)
+	return FileAccess.file_exists(Paths.system_path("onboarded"))
 
 
 func mark_onboarded() -> void:
-	var file := FileAccess.open(ONBOARDED_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(Paths.system_path("onboarded"), FileAccess.WRITE)
 	if file != null:
 		file.store_string("1\n")
 		file.close()
 
 
+func finish_app_setup() -> void:
+	mark_onboarded()
+	onboarding = false
+	setup_flow = false
+	refresh_status()
+	if needs_setup():
+		show_roms()
+	else:
+		show_menu()
+
+
 func start_onboarding() -> void:
 	onboarding = true
 	setup_flow = true
+	if Paths.app_mode():
+		show_controller_setup(false)
+		return
 	if not needs_setup():
 		# A fresh flash can already have a valid ISO. Go straight to the
 		# controller and account steps so sign-in is still offered.
@@ -437,6 +465,9 @@ func finish_onboarding() -> void:
 
 func start_app_install() -> void:
 	stop_net()
+	if Paths.app_mode():
+		finish_app_setup()
+		return
 	_present(InstallScreen.new(self))
 
 
@@ -506,6 +537,20 @@ func _on_os_update_finished(phase: String, error: String) -> void:
 
 
 func after_splash() -> void:
+	if Paths.app_mode():
+		if not onboarded():
+			onboarding = true
+			setup_flow = true
+			show_controller_setup(false)
+			return
+		if needs_setup():
+			show_roms()
+			return
+		if OS.get_environment("SLIPPIOS_AUTOPLAY") == "0":
+			show_menu()
+		else:
+			launch_game()
+		return
 	if not onboarded():
 		var login: Dictionary = status.get("login", {})
 		if login.get("signed_in", false) and not needs_setup():

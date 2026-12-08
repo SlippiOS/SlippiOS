@@ -5,7 +5,7 @@ signal progress(phase: String, done: int, total: int, error: String)
 signal finished(ok: bool, error: String)
 
 const Cli := preload("res://services/cli.gd")
-const PROGRESS_PATH := "/data/system/apps-progress.json"
+const Paths := preload("res://services/paths.gd")
 
 var pid := -1
 var waiting := false
@@ -16,11 +16,10 @@ var _timer := 0.0
 func start() -> void:
 	if active():
 		return
-	if FileAccess.file_exists(PROGRESS_PATH):
-		DirAccess.remove_absolute(PROGRESS_PATH)
-	pid = OS.create_process("slippios", PackedStringArray([
-		"apps", "install", "--progress", PROGRESS_PATH,
-	]))
+	var progress_path := Paths.system_path("apps-progress.json")
+	if FileAccess.file_exists(progress_path):
+		DirAccess.remove_absolute(progress_path)
+	pid = Cli.start(["apps", "install", "--progress", progress_path])
 	waiting = true
 	_timer = 0.0
 	if pid == -1:
@@ -57,9 +56,10 @@ func poll(delta: float) -> void:
 
 
 func _read_progress() -> void:
-	if not FileAccess.file_exists(PROGRESS_PATH):
+	var progress_path := Paths.system_path("apps-progress.json")
+	if not FileAccess.file_exists(progress_path):
 		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PROGRESS_PATH))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(progress_path))
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return
 	var data: Dictionary = parsed

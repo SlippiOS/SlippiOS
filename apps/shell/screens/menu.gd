@@ -1,5 +1,8 @@
 extends "res://screens/screen.gd"
 
+const Paths := preload("res://services/paths.gd")
+
+
 func present() -> void:
 	clear()
 	add_content(_wordmark())
@@ -8,6 +11,8 @@ func present() -> void:
 	if current != "":
 		current = current.get_file()
 	button(("Play — %s" % current) if current != "" else "Play", app.on_play)
+	if Paths.app_mode():
+		button("Controllers", app.show_controllers)
 
 	section("Library")
 	button("Melee ROMs", app.show_roms)

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SlippiOS
+Comment=Melee controller setup and launch
+Exec=/srv/services/emulators/slippios/bin/slippios-app
+Icon=/srv/services/emulators/slippios/share/slippios.png
+Terminal=false
+Categories=Game;

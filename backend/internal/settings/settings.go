@@ -31,7 +31,11 @@ func DefaultPaths() Paths {
 	if root == "" {
 		root = "/data"
 	}
-	return PathsFor(root)
+	paths := PathsFor(root)
+	if isos := os.Getenv("SLIPPIOS_ISOS"); isos != "" {
+		paths.ISODir = isos
+	}
+	return paths
 }
 
 func PathsFor(root string) Paths {

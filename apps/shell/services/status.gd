@@ -1,6 +1,8 @@
 extends RefCounted
 
 
+const Paths := preload("res://services/paths.gd")
+
 var app
 
 
@@ -18,6 +20,8 @@ func needs_setup() -> bool:
 
 
 func apps_installed() -> bool:
+	if Paths.app_mode():
+		return true
 	var apps: Dictionary = app.status.get("apps", {})
 	return bool(apps.get("installed", false))
 

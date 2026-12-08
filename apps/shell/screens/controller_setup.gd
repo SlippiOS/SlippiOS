@@ -1,5 +1,6 @@
 extends "res://screens/screen.gd"
 
+const Paths := preload("res://services/paths.gd")
 
 var launch_after := false
 
@@ -41,6 +42,15 @@ func _port1_profile(ports: Array) -> String:
 
 
 func _continue() -> void:
+	if Paths.app_mode():
+		if app.setup_flow or app.onboarding:
+			app.finish_app_setup()
+			return
+		if launch_after and not app.needs_setup():
+			app.launch_game()
+			return
+		app.show_menu()
+		return
 	if app.setup_flow or app.onboarding:
 		# First boot and Run setup again both continue into the browser
 		# account step, where sign-in or offline play is offered.
@@ -53,7 +63,7 @@ func _continue() -> void:
 
 
 func back() -> void:
-	if app.setup_flow or app.onboarding:
+	if app.setup_flow or app.onboarding or Paths.app_mode():
 		app.show_menu()
 		return
 	app.show_setup()

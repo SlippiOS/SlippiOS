@@ -1,0 +1,78 @@
+# SlippiOS app
+
+Standalone Linux build of the SlippiOS shell. It reuses the console shell and
+CLI, but keeps state in `$XDG_DATA_HOME/slippios` and does not touch the OS
+update, Wi-Fi, display, audio or Secure Boot paths.
+
+## Build
+
+Requires Go and Godot 4.3 with matching export templates. Point `GODOT` at the
+editor binary if it is not on `PATH`.
+
+```sh
+packaging/app/build.sh
+```
+
+The bundle is written to `dist/app` and `dist/slippios-app.tar.gz`.
+
+## Install
+
+The homelab install lives under `/srv/services/emulators/slippios`:
+
+```sh
+sudo tar -C /srv/services/emulators/slippios -xzf slippios-app.tar.gz
+```
+
+Per-user state is written to `~/.local/share/slippios` unless `SLIPPIOS_DATA`
+is set.
+
+## Run
+
+```sh
+/srv/services/emulators/slippios/bin/slippios-app
+```
+
+The launcher starts the Godot shell, handles the shell-to-Dolphin exit codes,
+and exits after the game so Pegasus gets focus back. Set `SLIPPIOS_RELAUNCH=1`
+to return to the SlippiOS menu after Melee.
+
+Useful environment variables:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SLIPPIOS_DATA` | `$XDG_DATA_HOME/slippios` | Settings, Dolphin, replays and logs |
+| `SLIPPIOS_ISOS` | `/srv/games/roms/ngc` when present | Melee ISO library |
+| `SLIPPIOS_GAME_IDS` | none | Comma-separated disc ID prefixes to show; e.g. `GALE,GTME` |
+| `SLIPPIOS_AUTOPLAY` | `1` | Launch the selected game after the splash |
+| `SLIPPIOS_RELAUNCH` | `0` | Return to the shell after a game instead of exiting |
+| `SLIPPIOS_CLI` | bundled `slippios` | Override the CLI binary |
+
+## Pegasus
+
+Add a per-game launch override for Melee. The wrapper accepts the ROM path:
+
+```text
+launch: /srv/services/emulators/slippios/bin/slippios-app "{file.path}"
+```
+
+The shell's first run shows the controller step, then the menu. Later launches
+respect `SLIPPIOS_AUTOPLAY`. Hold A during the splash to open the menu.
+
+## Wayland and XWayland scaling
+
+The Godot shell runs natively on Wayland. Slippi Dolphin still forces XCB, so
+the launcher sets `GDK_SCALE=1` and `QT_SCALE_FACTOR=1` for the game. Without
+that, a 4K desktop at 3x can make the game render at three times the output
+size. The Dolphin GUI is small at 1x; use the SlippiOS settings screens for
+normal changes.
+
+Slippi mainline beta still forces XCB in `Source/Core/DolphinQt/Main.cpp`; it
+does not currently improve Wayland support over stable.
+
+## Notes
+
+- The portable `slippi-appimage-run` extracts Slippi AppImages to
+  `$XDG_CACHE_HOME/slippios/appimage` and removes the bundled `libsystemd` so
+  Fedora's newer `libmount` can load.
+- The app updates Dolphin on demand with `slippios update`; there is no
+  self-updater or A/B system update.

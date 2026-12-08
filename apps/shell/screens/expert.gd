@@ -1,8 +1,17 @@
 extends "res://screens/screen.gd"
 
+const Paths := preload("res://services/paths.gd")
+
+
 func present() -> void:
 	clear()
 	title("EXPERT TOOLS", 44)
+	if Paths.app_mode():
+		label("Use Dolphin's own GUI for settings not exposed here.", 0.7)
+		button("Open Dolphin GUI", app.open_dolphin_settings)
+		button("Back", app.show_settings)
+		focus()
+		return
 	label("These tools can change the system. Use them with care.", 0.7)
 
 	section("Tools")

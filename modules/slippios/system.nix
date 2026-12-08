@@ -98,6 +98,7 @@ in
     xterm
     libxcvt
     xdotool
+    xprop
     xrandr
     xset
   ];

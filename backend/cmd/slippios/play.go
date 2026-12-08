@@ -368,10 +368,41 @@ func watchCancel(path string, pid int, done <-chan struct{}) {
 func dolphinWindowVisible() bool {
 	// Stable and playback title themselves "Faster Melee - Slippi (...)";
 	// mainline uses a Dolphin title. Exclude the shell's "SlippiOS Shell".
-	output, err := exec.Command("xdotool", "search", "--onlyvisible", "--name",
-		`Faster Melee|Dolphin|Slippi \(`).Output()
+	if _, err := exec.LookPath("xdotool"); err == nil {
+		output, err := exec.Command("xdotool", "search", "--onlyvisible", "--name",
+			`Faster Melee|Dolphin|Slippi \(`).Output()
+		if err == nil && strings.TrimSpace(string(output)) != "" {
+			return true
+		}
+	}
+	return windowVisibleByXprop()
+}
+
+// windowVisibleByXprop is the fallback for hosts without xdotool, including
+// the Fedora TV. It reads the X11 client list through XWayland.
+func windowVisibleByXprop() bool {
+	output, err := exec.Command("xprop", "-root", "_NET_CLIENT_LIST").Output()
 	if err != nil {
 		return false
 	}
-	return strings.TrimSpace(string(output)) != ""
+	for _, field := range strings.Fields(string(output)) {
+		id := strings.Trim(field, ",")
+		if !strings.HasPrefix(id, "0x") {
+			continue
+		}
+		info, err := exec.Command("xprop", "-id", id, "_NET_WM_NAME", "WM_NAME").Output()
+		if err != nil {
+			continue
+		}
+		text := string(info)
+		if strings.Contains(text, "SlippiOS Shell") {
+			continue
+		}
+		if strings.Contains(text, "Faster Melee") ||
+			strings.Contains(text, "Dolphin") ||
+			strings.Contains(text, "Slippi (") {
+			return true
+		}
+	}
+	return false
 }

@@ -20,7 +20,7 @@ No Docker or system Nix required.
 `nix-portable` is the reproducible build toolchain used when system Nix is
 absent. They are complementary: nix-portable cannot run tasks and itself needs
 `curl` plus `bubblewrap` (or proot) from the host. The workflows live in
-`backend/cmd/slippios-dev` and `backend/internal/host`; `scripts/*` and the
+`os/tooling/cmd/slippios-dev` and `os/tooling/internal/host`; `scripts/*` and the
 mise tasks are thin wrappers around that tool.
 
 Host packages (mise cannot install these):
@@ -229,8 +229,8 @@ GitHub at the current commit. Assets are written to
 ## Developer tool
 
 All repository tasks are implemented by `slippios-dev`, a Go program under
-`backend/cmd/slippios-dev`. `mise.toml` invokes it with
-`go -C backend run ./cmd/slippios-dev ...`; the `scripts/` files are thin
+`os/tooling/cmd/slippios-dev`. `mise.toml` invokes it with
+`go -C os/tooling run ./cmd/slippios-dev ...`; the `scripts/` files are thin
 compatibility wrappers for the same commands. The tool shells out to Nix,
 QEMU, `gh`, `rclone`, `rsync`, and the Secure Boot tools where those are the
 right tool, but device detection, prompts, progress, manifests, config files,
@@ -250,10 +250,11 @@ apps/shell/                Godot UI
   screens/                 one screen module per flow
   services/                CLI, browser setup, update job, UI builders, status, actions
   widgets/                 shared controls
+packaging/app/             standalone Linux app bundle and launcher
 pkgs/slippios.nix          Go binaries
 pkgs/appimage-runner.nix   Dolphin AppImage sandbox
-backend/cmd/slippios-dev   host-side build, flash, release, and VM tool
-backend/internal/host/     host tool packages (build, flash, sign, publish)
+os/tooling/cmd/slippios-dev  host-side build, flash, release, and VM tool
+os/tooling/internal/host/    host tool packages (build, flash, sign, publish)
 scripts/                   thin compatibility wrappers for the Go tool
 secure-boot/               shim, public cert, enrollment note, and signing docs
 ```

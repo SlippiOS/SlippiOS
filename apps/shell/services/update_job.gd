@@ -15,7 +15,7 @@ var _timer := 0.0
 func start() -> void:
 	if active():
 		return
-	pid = OS.create_process("slippios", PackedStringArray(["os", "update"]))
+	pid = Cli.start(["os", "update"])
 	waiting = true
 	_timer = 0.0
 

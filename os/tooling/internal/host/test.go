@@ -13,6 +13,11 @@ func RunTests(ws *Workspace) error {
 	if err := runner.Run("go", "test", "./..."); err != nil {
 		return err
 	}
+	fmt.Println("Running Go tooling tests...")
+	tooling := NewRunner(ws.Path("os", "tooling"))
+	if err := tooling.Run("go", "test", "./..."); err != nil {
+		return err
+	}
 	fmt.Println("Parsing the Godot project...")
 	parseArgs := []string{"--headless", "--path", "apps/shell", "--import"}
 	quitArgs := []string{"--headless", "--path", "apps/shell", "--quit"}

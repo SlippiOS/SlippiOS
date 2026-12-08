@@ -1,5 +1,8 @@
 extends "res://screens/screen.gd"
 
+const Paths := preload("res://services/paths.gd")
+
+
 func present() -> void:
 	clear()
 	title("MELEE ROMS", 48)
@@ -33,8 +36,12 @@ func present() -> void:
 			detail += " " + mount_error
 		label(detail, 0.8)
 	elif not found:
-		label("No Melee images found on MELEE-ROMS.", 0.8)
-	button("Upload ISO", app.start_iso_upload)
+		if Paths.app_mode():
+			label("No Melee images found in the game library.", 0.8)
+		else:
+			label("No Melee images found on MELEE-ROMS.", 0.8)
+	if not Paths.app_mode():
+		button("Upload ISO", app.start_iso_upload)
 	button("Rescan", present)
 	button("Back", app.show_menu)
 	focus()

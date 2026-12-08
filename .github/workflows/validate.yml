@@ -7,6 +7,8 @@ on:
     paths:
       - "apps/**"
       - "backend/**"
+      - "os/**"
+      - "packaging/**"
       - "flake.nix"
       - "flake.lock"
       - "hosts/**"
@@ -42,6 +44,15 @@ jobs:
         run: |
           nix shell --inputs-from . nixpkgs#go -c sh -c '
             cd backend
+            test -z "$(gofmt -l cmd internal)" || { gofmt -l cmd internal; exit 1; }
+            go vet ./...
+            go test ./...
+          '
+
+      - name: Test Go tooling
+        run: |
+          nix shell --inputs-from . nixpkgs#go -c sh -c '
+            cd os/tooling
             test -z "$(gofmt -l cmd internal)" || { gofmt -l cmd internal; exit 1; }
             go vet ./...
             go test ./...

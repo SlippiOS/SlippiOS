@@ -1,8 +1,17 @@
 extends "res://screens/screen.gd"
 
+const Paths := preload("res://services/paths.gd")
+
+
 func present() -> void:
 	clear()
 	title("QUIT", 44)
+	if Paths.app_mode():
+		label("Close SlippiOS and return to the desktop.", 0.8)
+		button("Quit", app.quit_shell)
+		button("Cancel", app.show_menu)
+		focus()
+		return
 	label("Power off the console, or leave the desktop running.", 0.8)
 	button("Power off", _poweroff)
 	if app.expert_enabled():

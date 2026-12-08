@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Standalone SlippiOS launcher. Starts the shell, then handles the shell's
+# exit-code handoff to Dolphin or a tool. One-shot by default so Pegasus gets
+# focus back when Melee exits; set SLIPPIOS_RELAUNCH=1 to return to the menu.
+set -euo pipefail
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+root=$(cd "$here/.." && pwd)
+data=${SLIPPIOS_DATA:-${XDG_DATA_HOME:-$HOME/.local/share}/slippios}
+mkdir -p "$data/system"
+
+export SLIPPIOS_DATA="$data"
+export SLIPPIOS_MODE=app
+export SLIPPIOS_CLI="$root/bin/slippios"
+export SLIPPIOS_AUTOPLAY=${SLIPPIOS_AUTOPLAY:-1}
+export PATH="$root/bin:$PATH"
+export SDL_JOYSTICK_HIDAPI_GAMECUBE=1
+export SDL_HIDAPI_LIBUSB_GAMECUBE=1
+
+# Slippi Dolphin still uses XWayland. Force 1x toolkit scaling so a 4K desktop
+# at 3x does not make the render surface 3x the output size.
+export GDK_SCALE=1
+export GDK_DPI_SCALE=1
+export QT_AUTO_SCREEN_SCALE_FACTOR=0
+export QT_SCALE_FACTOR=1
+export QT_ENABLE_HIGHDPI_SCALING=0
+
+# The homelab library is the app's default; a desktop install can override it.
+if [ -z "${SLIPPIOS_ISOS:-}" ] && [ -d /srv/games/roms/ngc ]; then
+	export SLIPPIOS_ISOS=/srv/games/roms/ngc
+fi
+
+# Pegasus passes {file.path}; select it before the shell starts.
+if [ $# -gt 0 ] && [ -f "$1" ]; then
+	"$SLIPPIOS_CLI" settings set game.iso "$1" >/dev/null 2>&1 || true
+	shift
+fi
+
+log="$data/system/app.log"
+continue_or_exit() {
+	if [ "${SLIPPIOS_RELAUNCH:-0}" != "1" ]; then
+		exit 0
+	fi
+}
+
+while true; do
+	code=0
+	"$root/bin/slippios-shell" --rendering-driver opengl3 "$@" >>"$log" 2>&1 || code=$?
+
+	case "$code" in
+	0)
+		exit 0
+		;;
+	42)
+		"$SLIPPIOS_CLI" play >>"$log" 2>&1 || true
+		continue_or_exit
+		;;
+	43)
+		"$SLIPPIOS_CLI" dolphin config >>"$log" 2>&1 || true
+		continue_or_exit
+		;;
+	44|45)
+		exit 0
+		;;
+	46)
+		# Restart the shell at the new resolution.
+		;;
+	47)
+		request="$data/system/replay-request"
+		if [ -s "$request" ]; then
+			"$SLIPPIOS_CLI" replay play "$(cat "$request")" >>"$log" 2>&1 || true
+		fi
+		continue_or_exit
+		;;
+	48)
+		game_pid=$(cat "$data/system/game.pid" 2>/dev/null || true)
+		while [ -n "$game_pid" ] && kill -0 "$game_pid" 2>/dev/null; do
+			sleep 1
+		done
+		rm -f "$data/system/game.pid"
+		continue_or_exit
+		;;
+	*)
+		exit "$code"
+		;;
+	esac
+done
