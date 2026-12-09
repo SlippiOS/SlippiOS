@@ -24,6 +24,9 @@ CGO_ENABLED=0 go -C "$repo/backend" build -trimpath -ldflags="-s -w" \
 
 install -m 755 "$here/slippios-app" "$out/bin/slippios-app"
 install -m 755 "$here/slippi-appimage-run" "$out/bin/slippi-appimage-run"
+mkdir -p "$out/share/native"
+cc -shared -fPIC -O2 -o "$out/share/native/libsettings-scale.so" \
+	"$here/native-settings-scale.c" -ldl
 install -m 644 "$here/slippios.desktop" "$out/share/slippios.desktop"
 install -m 644 "$repo/apps/shell/assets/slippi-os-icon.png" "$out/share/slippios.png"
 install -Dm644 "$here/README.md" "$out/share/doc/slippi-hub/README.md"

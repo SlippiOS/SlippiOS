@@ -21,8 +21,10 @@ fi
 rm -rf "$appdir"
 mkdir -p "$appdir/usr/bin" \
 	"$appdir/usr/share/applications" \
-	"$appdir/usr/share/icons/hicolor/256x256/apps"
+	"$appdir/usr/share/icons/hicolor/256x256/apps" \
+	"$appdir/usr/share/native"
 cp -a "$repo/dist/app/bin/." "$appdir/usr/bin/"
+cp -a "$repo/dist/app/share/native/." "$appdir/usr/share/native/"
 install -m 644 "$here/slippios-appimage.desktop" \
 	"$appdir/usr/share/applications/slippios-hub.desktop"
 install -m 644 "$repo/dist/app/share/slippios.png" \

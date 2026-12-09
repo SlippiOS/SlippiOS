@@ -3,10 +3,13 @@ package main
 import (
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 
+	"github.com/SlippiOS/SlippiOS/backend/internal/desktop"
 	"github.com/SlippiOS/SlippiOS/backend/internal/native"
 	"github.com/SlippiOS/SlippiOS/backend/internal/settings"
 	"github.com/spf13/cobra"
@@ -152,7 +155,7 @@ func runNativeSettings(mode *modes) error {
 	command := exec.Command(filepath.Join(dir, "melee_source"),
 		"--settings-window", "--settings-tab", "controls",
 		"--settings-path", filepath.Join(dir, "port-settings.ini"))
-	return runNativeCommand(mode, command, dir)
+	return runNativeCommand(mode, command, dir, true)
 }
 
 func runNativeLauncher(mode *modes) error {
@@ -161,7 +164,20 @@ func runNativeLauncher(mode *modes) error {
 		return err
 	}
 	command := exec.Command(filepath.Join(dir, "MeleeUnlocked"))
-	return runNativeCommand(mode, command, dir)
+	return runNativeCommand(mode, command, dir, false)
+}
+
+func settingsScaleLibrary() string {
+	executable, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	path := filepath.Clean(filepath.Join(filepath.Dir(executable), "..",
+		"share", "native", "libsettings-scale.so"))
+	if info, err := os.Stat(path); err == nil && !info.IsDir() {
+		return path
+	}
+	return ""
 }
 
 func prepareNative(mode *modes) (string, error) {
@@ -185,11 +201,36 @@ func prepareNative(mode *modes) (string, error) {
 	return dir, nil
 }
 
-func runNativeCommand(mode *modes, command *exec.Cmd, dir string) error {
+func runNativeCommand(mode *modes, command *exec.Cmd, dir string, preload bool) error {
 	command.Dir = dir
 	environment := os.Environ()
 	if os.Getenv("SDL_VIDEODRIVER") == "" {
 		environment = append(environment, "SDL_VIDEODRIVER=x11")
+	}
+	if preload {
+		if os.Getenv("SLIPPIOS_NATIVE_SETTINGS_SCALE") == "" {
+			if w, h, err := desktop.CurrentResolution(); err == nil {
+				scale := int(math.Floor(math.Min(float64(w)/860.0, float64(h)/700.0)))
+				scale = max(1, min(scale, 3))
+				environment = append(environment,
+					fmt.Sprintf("SLIPPIOS_NATIVE_SETTINGS_SCALE=%d", scale))
+			}
+		}
+		if library := settingsScaleLibrary(); library != "" {
+			existing := ""
+			filtered := make([]string, 0, len(environment))
+			for _, value := range environment {
+				if strings.HasPrefix(value, "LD_PRELOAD=") {
+					existing = strings.TrimPrefix(value, "LD_PRELOAD=")
+					continue
+				}
+				filtered = append(filtered, value)
+			}
+			if existing != "" {
+				library += ":" + existing
+			}
+			environment = append(filtered, "LD_PRELOAD="+library)
+		}
 	}
 	command.Env = environment
 	command.Stdin = os.Stdin

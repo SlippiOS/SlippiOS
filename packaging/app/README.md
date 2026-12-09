@@ -68,6 +68,11 @@ aspect, widescreen, VSync, FPS counter, volume and music to
 bindings, mods, Gecko codes and online sign-in; **Melee Unlocked launcher**
 opens its Play/update page.
 
+Melee Unlocked's Linux settings window checks its drawable size once, before
+KWin applies a window rule, so a resized window keeps tiny text. The bundle
+includes `share/native/libsettings-scale.so`; `native config` preloads it for
+the settings process and starts the window at the display's 3x size.
+
 `packaging/app/build.sh` does not include the native build in the bundle; it is
 fetched from the Melee Unlocked GitHub releases at runtime. `slippios apps
 install --native` installs it explicitly. If the adapter is not detected, the
