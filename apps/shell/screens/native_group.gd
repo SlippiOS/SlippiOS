@@ -81,7 +81,7 @@ func _slider(text: String, key: String, value: int) -> void:
 
 func _set_slider(value: float, key: String, value_label: Label, text: String) -> void:
 	value_label.text = "%s: %d%%" % [text, int(value)]
-	var saved: Dictionary = cli(["settings", "set", "native." + key, str(int(value))])
+	var saved: Dictionary = cli(["settings", "set", "native." + key, "--", str(int(value))])
 	if not saved.get("ok", false):
 		toast(str(saved.get("error", "Could not save the native setting.")), "error")
 
@@ -108,7 +108,8 @@ func _toggle(key: String) -> void:
 
 
 func _save(key: String, value: String) -> void:
-	var saved: Dictionary = cli(["settings", "set", "native." + key, value])
+	# -- keeps negative FPS values ("monitor" = -1) out of Cobra's flag parser.
+	var saved: Dictionary = cli(["settings", "set", "native." + key, "--", value])
 	if not saved.get("ok", false):
 		toast(str(saved.get("error", "Could not save the native setting.")), "error")
 		return
