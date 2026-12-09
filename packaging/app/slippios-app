@@ -86,6 +86,10 @@ while true; do
 		"$SLIPPIOS_CLI" native config >>"$log" 2>&1 || true
 		continue_or_exit
 		;;
+	50)
+		"$SLIPPIOS_CLI" native launcher >>"$log" 2>&1 || true
+		continue_or_exit
+		;;
 	*)
 		exit "$code"
 		;;

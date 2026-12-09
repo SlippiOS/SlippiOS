@@ -23,6 +23,7 @@ const DisplayScreen := preload("res://screens/display.gd")
 const CustomModeScreen := preload("res://screens/display_custom.gd")
 const ExpertScreen := preload("res://screens/expert.gd")
 const DolphinGroupScreen := preload("res://screens/dolphin_group.gd")
+const NativeGroupScreen := preload("res://screens/native_group.gd")
 const ControllersScreen := preload("res://screens/controllers.gd")
 const ControllerSetupScreen := preload("res://screens/controller_setup.gd")
 const ControllerPortScreen := preload("res://screens/controller_port.gd")
@@ -320,6 +321,13 @@ func show_expert() -> void:
 func show_dolphin_group(group: String) -> void:
 	stop_net()
 	var screen = DolphinGroupScreen.new(self)
+	screen.group = group
+	_present(screen)
+
+
+func show_native_group(group: String) -> void:
+	stop_net()
+	var screen = NativeGroupScreen.new(self)
 	screen.group = group
 	_present(screen)
 
@@ -630,6 +638,10 @@ func open_dolphin_settings() -> void:
 
 func open_native_settings() -> void:
 	await actions.open_native_settings()
+
+
+func open_native_launcher() -> void:
+	await actions.open_native_launcher()
 
 
 func open_terminal() -> void:

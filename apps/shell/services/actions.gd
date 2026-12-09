@@ -12,6 +12,7 @@ const EDITOR_EXIT := 45
 const REPLAY_EXIT := 47
 const GAME_READY_EXIT := 48
 const NATIVE_EXIT := 49
+const NATIVE_LAUNCHER_EXIT := 50
 
 var app
 var _launch_pid := -1
@@ -97,6 +98,10 @@ func open_dolphin_settings() -> void:
 
 func open_native_settings() -> void:
 	await _prepare_dolphin("Opening Melee Unlocked settings…", NATIVE_EXIT)
+
+
+func open_native_launcher() -> void:
+	await _prepare_dolphin("Opening Melee Unlocked launcher…", NATIVE_LAUNCHER_EXIT)
 
 
 func _prepare_dolphin(starting: String, exit_code: int) -> void:

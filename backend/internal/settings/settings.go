@@ -118,6 +118,16 @@ func Defaults() map[string]any {
 			"profile3":           "",
 			"profile4":           "",
 		},
+		"native": map[string]any{
+			"fps":        int64(60),
+			"scale":      int64(0),
+			"aspect":     int64(0),
+			"widescreen": true,
+			"vsync":      false,
+			"show_fps":   false,
+			"volume":     int64(70),
+			"music":      int64(100),
+		},
 		"expert": map[string]any{
 			"enabled": false,
 		},

@@ -67,7 +67,7 @@ func runPlay(mode *modes, options playOptions) error {
 		if err != nil {
 			return mode.fail(err.Error())
 		}
-		return runNative(mode, paths, dir, iso, options)
+		return runNative(mode, paths, dir, iso, values, options)
 	}
 	game, _ := values["game"].(map[string]any)
 	raw, _ := game["iso"].(string)
@@ -241,7 +241,13 @@ func shaderModeArg(values map[string]any) string {
 	return strconv.FormatInt(dolphinpkg.ShaderModeValue(mode), 10)
 }
 
-func runNative(mode *modes, paths settings.Paths, dir, iso string, options playOptions) error {
+func runNative(mode *modes, paths settings.Paths, dir, iso string, values map[string]any, options playOptions) error {
+	if err := native.WriteSettings(dir, values); err != nil {
+		fmt.Fprintln(mode.stderr(), "native settings: "+err.Error())
+	}
+	if err := native.WriteLauncher(dir, iso); err != nil {
+		fmt.Fprintln(mode.stderr(), "native launcher: "+err.Error())
+	}
 	logDir := filepath.Join(paths.ProfileDir, "logs")
 	logPath := filepath.Join(logDir, "native.log")
 	var logFile *os.File

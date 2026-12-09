@@ -35,8 +35,9 @@ func _gameplay(dolphin: Dictionary) -> void:
 	button("Build: %s" % build, _cycle.bind("build", ["stable", "beta", "native"]))
 	label("Stable is FM-Slippi. Beta is Mainline. Native is Melee Unlocked.", 0.6)
 	if build == "native":
-		label("Melee Unlocked runs natively. Its controller, video, audio and online settings are in its own panel.", 0.65)
-		button("Native settings", app.open_native_settings)
+		label("Melee Unlocked runs natively. Video, audio and controls are in Settings → Game.", 0.65)
+		button("Video settings", app.show_native_group.bind("video"))
+		button("Advanced native settings", app.open_native_settings)
 	else:
 		button("Controller Settings", app.show_controllers)
 		label("Assign each GameCube port to an adapter, a pad, or the keyboard.", 0.6)

@@ -39,6 +39,11 @@ vanilla image automatically, blocks the ROM picker, and disables the Dolphin
 settings while native is selected. Training Mode CE (`GTME01`) and other mods
 require the stable or beta Dolphin builds.
 
+Native video, audio and game settings are part of Slippi Hub, not the Melee
+Unlocked launcher. The app writes `port-settings.ini` and `launcher.ini` before
+each launch; the native panel remains the place for controller bindings, mods,
+Gecko codes and online sign-in.
+
 Move image build, flash and release tooling to `os/tooling/` with its own Go
 module. Keep the NixOS image in this repository for now. Extract a
 `SlippiOS-image` repository only when the image needs a release cadence or

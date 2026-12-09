@@ -60,11 +60,15 @@ func _dolphin(menu: CategoryMenu) -> void:
 	menu.pane_button("Gameplay and build", app.show_dolphin_group.bind("gameplay"))
 	var dolphin: Dictionary = _settings.get("dolphin", {})
 	if text_value(dolphin.get("build"), "stable") == "native":
-		menu.pane_button("Native settings", app.open_native_settings)
+		menu.pane_button("Video", app.show_native_group.bind("video"))
+		menu.pane_button("Audio", app.show_native_group.bind("audio"))
+		menu.pane_button("Controls", app.show_native_group.bind("controls"))
+		menu.pane_button("Game info", app.show_native_group.bind("game"))
+		menu.pane_button("Open advanced settings", app.open_native_settings)
 		menu.pane_button("Dolphin Graphics (unavailable)", Callable(), true)
 		menu.pane_button("Dolphin Audio (unavailable)", Callable(), true)
 		menu.pane_button("Dolphin Advanced (unavailable)", Callable(), true)
-		menu.pane_hint("Dolphin settings are disabled while the native build is selected.")
+		menu.pane_hint("Native video and audio settings apply to Melee Unlocked. Dolphin options are disabled.")
 		return
 	menu.pane_button("Graphics", app.show_dolphin_group.bind("graphics"))
 	menu.pane_button("Audio", app.show_dolphin_group.bind("audio"))

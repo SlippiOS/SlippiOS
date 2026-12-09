@@ -60,6 +60,14 @@ Training Mode CE ISO (`GTME01`); the app auto-selects the vanilla `GALE01`
 image, hides the ROM picker, and disables the Dolphin settings while native is
 selected. Switch back to stable or beta for Training Mode and other mods.
 
+Native video, audio and game settings live in **Settings → Game**, not the
+Melee Unlocked launcher. Slippi Hub writes the selected FPS, resolution scale,
+aspect, widescreen, VSync, FPS counter, volume and music to
+`port-settings.ini` and the vanilla ISO to `launcher.ini` before each launch.
+**Open advanced settings** opens Melee Unlocked's own panel for controller
+bindings, mods, Gecko codes and online sign-in; **Melee Unlocked launcher**
+opens its Play/update page.
+
 `packaging/app/build.sh` does not include the native build in the bundle; it is
 fetched from the Melee Unlocked GitHub releases at runtime. `slippios apps
 install --native` installs it explicitly. If the adapter is not detected, the

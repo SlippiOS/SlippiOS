@@ -26,10 +26,18 @@ func newNativeCommand(mode *modes) *cobra.Command {
 	}
 	command.AddCommand(&cobra.Command{
 		Use:   "config",
-		Short: "Open the Melee Unlocked launcher and settings",
+		Short: "Open the Melee Unlocked settings window",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runNativeConfig(mode)
+			return runNativeSettings(mode)
+		},
+	})
+	command.AddCommand(&cobra.Command{
+		Use:   "launcher",
+		Short: "Open the Melee Unlocked launcher",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return runNativeLauncher(mode)
 		},
 	})
 	options := nativeInstallOptions{}
@@ -51,7 +59,47 @@ func newNativeCommand(mode *modes) *cobra.Command {
 			return runNativeStatus(mode)
 		},
 	})
+	command.AddCommand(&cobra.Command{
+		Use:   "apply",
+		Short: "Write Slippi Hub's native settings and ISO to Melee Unlocked",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return runNativeApply(mode)
+		},
+	})
 	return command
+}
+
+func runNativeApply(mode *modes) error {
+	paths := settings.DefaultPaths()
+	values, err := paths.Load()
+	if err != nil {
+		return mode.fail(err.Error())
+	}
+	iso, ok := paths.NativeISO(values)
+	if !ok {
+		return mode.fail("native build requires a vanilla Melee 1.02 ISO")
+	}
+	dir, err := native.Ensure(paths.DataDir, nil, func(message string) {
+		fmt.Fprintln(mode.stderr(), message)
+	})
+	if err != nil {
+		return mode.fail(err.Error())
+	}
+	if err := native.WriteSettings(dir, values); err != nil {
+		return mode.fail(err.Error())
+	}
+	if err := native.WriteLauncher(dir, iso); err != nil {
+		return mode.fail(err.Error())
+	}
+	return mode.emit(map[string]any{
+		"ok":      true,
+		"path":    dir,
+		"iso":     iso,
+		"version": native.Version(paths.DataDir),
+	}, func() {
+		mode.println("Applied Slippi Hub native settings.")
+	})
 }
 
 func runNativeStatus(mode *modes) error {
@@ -96,15 +144,48 @@ func runNativeInstall(mode *modes, options nativeInstallOptions) error {
 	})
 }
 
-func runNativeConfig(mode *modes) error {
+func runNativeSettings(mode *modes) error {
+	dir, err := prepareNative(mode)
+	if err != nil {
+		return err
+	}
+	command := exec.Command(filepath.Join(dir, "melee_source"),
+		"--settings-window", "--settings-tab", "controls",
+		"--settings-path", filepath.Join(dir, "port-settings.ini"))
+	return runNativeCommand(mode, command, dir)
+}
+
+func runNativeLauncher(mode *modes) error {
+	dir, err := prepareNative(mode)
+	if err != nil {
+		return err
+	}
+	command := exec.Command(filepath.Join(dir, "MeleeUnlocked"))
+	return runNativeCommand(mode, command, dir)
+}
+
+func prepareNative(mode *modes) (string, error) {
 	paths := settings.DefaultPaths()
 	dir, err := native.Ensure(paths.DataDir, nil, func(message string) {
 		fmt.Fprintln(mode.stderr(), message)
 	})
 	if err != nil {
-		return mode.fail(err.Error())
+		return "", mode.fail(err.Error())
 	}
-	command := exec.Command(filepath.Join(dir, "MeleeUnlocked"))
+	if values, err := paths.Load(); err == nil {
+		if err := native.WriteSettings(dir, values); err != nil {
+			fmt.Fprintln(mode.stderr(), "native settings: "+err.Error())
+		}
+		if iso, ok := paths.NativeISO(values); ok {
+			if err := native.WriteLauncher(dir, iso); err != nil {
+				fmt.Fprintln(mode.stderr(), "native launcher: "+err.Error())
+			}
+		}
+	}
+	return dir, nil
+}
+
+func runNativeCommand(mode *modes, command *exec.Cmd, dir string) error {
 	command.Dir = dir
 	environment := os.Environ()
 	if os.Getenv("SDL_VIDEODRIVER") == "" {

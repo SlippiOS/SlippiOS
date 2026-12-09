@@ -19,7 +19,7 @@ func present() -> void:
 			play_text = "Play — %s" % current.get_file()
 	button(play_text, app.on_play)
 	if native:
-		button("Native settings", app.open_native_settings)
+		button("Game settings", app.show_native_group.bind("video"))
 	else:
 		if Paths.app_mode():
 			button("Controllers", app.show_controllers)
